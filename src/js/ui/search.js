@@ -40,7 +40,7 @@ function pick(n){
 }
 function search(){
   var q=findIn.value.trim().toLowerCase(),keys=q.split(/\s+/).filter(Boolean),l=root.lang==='en'?'en':'zh-CN';
-  findList.textContent='';hits=[];active=-1;findIn.removeAttribute('aria-activedescendant');
+  if(q)findList.textContent='';hits=[];active=-1;findIn.removeAttribute('aria-activedescendant');
   if(q){
     if(!index)buildIndex();
     var tight=q.replace(/\s/g,'');
