@@ -1,6 +1,7 @@
 {
   "name": "baodejidian-ws",
   "private": true,
+  "license": "GPL-2.0-only",
   "description": "宝德机电网站的构建和检查工具，只在电脑和 CI 上用，不进网页",
   "engines": {
     "node": ">=22"
