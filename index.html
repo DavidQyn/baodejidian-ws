@@ -110,7 +110,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&root.classL
 narrow.addEventListener&&narrow.addEventListener('change',function(e){if(!e.matches)sideOpen(false)});
 side.onclick=function(e){
   var a=e.target.closest('a');if(!a)return;
-  if(a.hash){e.preventDefault();sideOpen(false,true);address('replaceState',null,a.hash);document.querySelector(a.hash).scrollIntoView()}else sideOpen(false);
+  if(a.hash){e.preventDefault();sideOpen(false,true);address('replaceState',null,a.hash);var goal=document.querySelector(a.hash);setTimeout(function(){glide(goal)},140)}else sideOpen(false);
 };
 /* 右下角药丸：点开菜单，选电话或邮件；点别处或按 Esc 收起 */
 var dock=document.getElementById('dock'),dockBtn=document.getElementById('dock-btn'),dockMenu=document.getElementById('dock-menu');
@@ -131,12 +131,46 @@ document.querySelectorAll('[data-copy]').forEach(function(b){
 document.querySelectorAll('[data-press]').forEach(function(b){b.onclick=function(e){e.stopPropagation();document.getElementById(b.dataset.press).click()}});document.getElementById('year').textContent=Math.max(2026,new Date().getFullYear());
 /* 回到顶部。模型还在画面里：平滑滚回去。模型已经看不到：页面照常往上滚，
    文字边滚边淡出；快到顶时，首屏的标题、文字、按钮、模型从上往下依次渐入 */
-var rising=false;
+var rising=false,halt=null;
+/* 滚动曲线：和苹果系统动画一样两头慢、中间匀，最快时不到平均速度的 1.8 倍，不会突然冲出去 */
+function curve(t){
+  var x1=.36,x2=.5,lo=0,hi=1,u=t;for(var i=0;i<18;i++){var x=3*u*(1-u)*(1-u)*x1+3*u*u*(1-u)*x2+u*u*u;x<t?lo=u:hi=u;u=(lo+hi)/2}
+  return u*u*(3-2*u);
+}
+/* 用一条时间线滚到 to，每帧调用 each(进度, 位置)。滚轮、触摸或按键会马上停下 */
+function travel(to,time,each,done){
+  if(halt)halt();
+  var from=scrollY,t0=0,id=0,over=false;
+  function end(ok){if(over)return;over=true;halt=null;cancelAnimationFrame(id);['wheel','touchstart','keydown'].forEach(function(n){removeEventListener(n,stop)});done(ok)}
+  function stop(){end(false)}
+  halt=stop;['wheel','touchstart','keydown'].forEach(function(n){addEventListener(n,stop,{passive:true})});
+  id=requestAnimationFrame(function move(now){
+    if(over)return;t0=t0||now;var t=Math.min(1,(now-t0)/time),e=t<1?curve(t):1,y=from+(to-from)*e;
+    scrollTo({top:y,left:0,behavior:'instant'});each(e,y);
+    if(t<1)id=requestAnimationFrame(move);else end(true);
+  });
+}
+/* 跳到某一段。远的话，路上的文字先淡出、快到时再淡入：屏幕刷新慢也不会看到一格一格的跳 */
+function glide(el,middle){
+  if(!window.placeOf||!el.animate||matchMedia('(prefers-reduced-motion:reduce)').matches){el.scrollIntoView({block:middle?'center':'start'});return}
+  if(halt)halt();
+  var vh=innerHeight,to=Math.max(0,Math.min(root.scrollHeight-vh,middle?placeOf(el)-(vh-el.offsetHeight)/2:placeOf(el)-88)),far=Math.abs(to-scrollY),long=far>vh*1.2,outs=[],back=false;
+  function text(){return [].slice.call(document.querySelectorAll('main>section:not(#hero)>.wrap,.facts>.wrap,.foot>.wrap,.stage .intro,.stage .pic,.stage .caps,#frame'))}
+  holdFrame(true);
+  if(long)outs=text().map(function(x){return x.animate({opacity:[getComputedStyle(x).opacity,0]},{duration:240,easing:'cubic-bezier(.4,0,.6,1)',fill:'both'})});
+  function reveal(){if(back)return;back=true;if(!long)return;var list=outs.map(function(a){return [a.effect.target,getComputedStyle(a.effect.target).opacity]});outs.forEach(function(a){a.cancel()});
+    list.forEach(function(p){var full=getComputedStyle(p[0]).opacity;if(p[1]!==full)p[0].animate({opacity:[p[1],full]},{duration:420,easing:'cubic-bezier(.3,0,.2,1)'})})}
+  travel(to,Math.max(560,Math.min(1150,520+far*.26)),function(e,y){
+    if(!long||back)flowTo(y);
+    if(!back&&Math.abs(to-y)<vh*.45){flowTo(y);reveal()}
+  },function(){flowTo(scrollY);reveal();holdFrame(false)});
+}
 function goTop(){
-  if(rising)return;
+  if(rising)return;if(halt)halt();
   var all=function(s){return [].slice.call(document.querySelectorAll(s))},bar=document.querySelector('.pf-v6-c-masthead'),
     seen=window.modelBottom?modelBottom()-bar.getBoundingClientRect().bottom:0; /* 模型最低的角离顶栏还有多远 */
-  if(!window.snapHome||!bar.animate||matchMedia('(prefers-reduced-motion:reduce)').matches||seen>0){if(window.calmJump)calmJump(true);scrollTo(0,0);return}
+  if(!window.snapHome||!bar.animate||matchMedia('(prefers-reduced-motion:reduce)').matches){if(window.calmJump)calmJump(true);scrollTo(0,0);return}
+  if(seen>0){dockOpen(false);sideOpen(false,true);travel(0,Math.max(900,Math.min(1600,800+scrollY*.5)),function(e){rideHome(e)},function(ok){if(ok){snapHome();topSync()}else rideStop()});return}
   rising=true;dockOpen(false);sideOpen(false,true);holdFrame(true);
   var from=scrollY,time=Math.min(1050,700+from*.08),t0=0,shown=false,stop=false;
   var outs=all('main>section:not(#hero)>.wrap,.facts>.wrap,.foot>.wrap,.stage .intro,.stage .pic,.stage .caps,#frame').map(function(el){
@@ -166,16 +200,20 @@ function goTop(){
     if(t<1)requestAnimationFrame(move);else end();
   });
 }
+var was={};
 function topSync(){
   queued=false;
-  side.style.setProperty('--under',document.querySelector('.pf-v6-c-masthead').getBoundingClientRect().bottom+'px');
-  toTop.classList.toggle('away',scrollY<600||root.scrollHeight<innerHeight*2);
-  toTop.style.setProperty('--beside',dock.offsetWidth&&!dock.classList.contains('away')?-(dock.offsetWidth+8)+'px':'0px');
+  /* 先读后写，而且只在变化时写，滚动时不逼浏览器反复排版 */
+  var under=document.querySelector('.pf-v6-c-masthead').getBoundingClientRect().bottom+'px',up=scrollY<600||root.scrollHeight<innerHeight*2,
+    beside=dock.offsetWidth&&!dock.classList.contains('away')?-(dock.offsetWidth+8)+'px':'0px';
+  if(under!==was.under)side.style.setProperty('--under',was.under=under);
+  if(up!==was.up)toTop.classList.toggle('away',was.up=up);
+  if(beside!==was.beside)toTop.style.setProperty('--beside',was.beside=beside);
 }
 addEventListener('scroll',function(){if(!queued){queued=true;requestAnimationFrame(topSync)}},{passive:true});
 addEventListener('resize',topSync);
 document.querySelectorAll('a[href="#top"]').forEach(function(a){a.onclick=function(e){e.preventDefault();address('replaceState',history.state,location.pathname+location.search);goTop()}});
-document.addEventListener('click',function(e){var a=e.target.closest('a[href^="#"]');if(!a||a.hash.length<2||a.hash==='#top')return;if(window.calmJump)calmJump(false);if(!side.contains(a)){e.preventDefault();address('replaceState',history.state,a.hash);document.querySelector(a.hash).scrollIntoView()}},true);
+document.addEventListener('click',function(e){var a=e.target.closest('a[href^="#"]');if(!a||a.hash.length<2||a.hash==='#top')return;if(!side.contains(a)){e.preventDefault();address('replaceState',history.state,a.hash);glide(document.querySelector(a.hash))}},true);
 /* 搜索：只在本页里找，中英文都能搜，输入的内容不会发到别处 */
 var find=document.getElementById('find'),findBox=document.getElementById('find-box'),findIn=document.getElementById('find-in'),findOpen=document.getElementById('find-open'),findOut=document.getElementById('find-out'),findList=document.getElementById('find-list'),index=null,hits=[],active=-1;
 function words(el,l){
@@ -235,7 +273,7 @@ function findShow(on,back){
   if(on){sideOpen(false);dockOpen(false);findIn.focus({preventScroll:true})}else{findIn.value='';search();findIn.blur();if(back)setTimeout(function(){findOpen.focus({preventScroll:true})},260)}
 }
 function go(el){
-  findShow(false);if(window.calmJump)calmJump(false);el.scrollIntoView({block:el.matches('section')?'start':'center'});
+  findShow(false);glide(el,!el.matches('section'));
   el.classList.remove('found');void el.offsetWidth;el.classList.add('found');
 }
 findOpen.onclick=function(){findShow(true)};
@@ -264,6 +302,6 @@ if('IntersectionObserver' in window){
 (function(){var had=null;try{had=localStorage.getItem('lang')}catch(e){}if(!had&&!/^(zh|en)/i.test(navigator.language||'zh'))openAsk()})();
 themeBtn.onclick=function(){smooth(flipTheme)};
 </script>
-<script src="frame.js?v=7ccd8277"></script>
+<script src="frame.js?v=7ff3a988"></script>
 </body>
 </html>
