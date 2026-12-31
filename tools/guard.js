@@ -29,5 +29,6 @@ const files=[...new Set((git(['ls-files','-z','--cached','--others','--exclude-s
 for(const f of files)look(f,fs.readFileSync(f));
 // 还没推送的提交：文件后来删掉也没用，推上去别人一样翻得到
 let past=[];try{past=(git(['rev-list','--objects','HEAD','--not','--remotes=origin'])+'').split('\n').filter(l=>l.includes(' '))}catch{}
-for(const l of past){const [id,...p]=l.split(' '),f=p.join(' ');if(git(['cat-file','-t',id])+''==='blob\n')look(f,git(['cat-file','blob',id]),f+'（未推送的提交里）')}
+if(past.length){const names=past.map(l=>l.slice(l.indexOf(' ')+1)),out=git(['cat-file','--batch'],past.map(l=>l.split(' ')[0]).join('\n')+'\n');let p=0;
+ for(const f of names){const e=out.indexOf(10,p),[,type,size]=(out.subarray(p,e)+'').split(' ');if(type==='blob')look(f,out.subarray(e+1,e+1+ +size),f+'（未推送的提交里）');p=e+2+ +size}}
 console.log(bad?bad+' 处需要确认，先不要推送':files.length+' 个文件，没有发现证件或密钥');process.exit(bad?1:0);
