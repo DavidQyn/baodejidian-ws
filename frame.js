@@ -106,7 +106,7 @@
   window.calmJump=function(home){if(still)return;held=nowP();calm=home?'home':'away';seen=scrollY;slip=0;calmEnd=performance.now()+4000;ask()};
   /* 直接换到首屏：所有状态归零，当场画好合拢、正对的模型，不经过中间过程 */
   window.snapHome=function(){
-    S.x=S.v=want=0;btn.setAttribute('aria-pressed','false');Y.x=scrollY/1000;Y.v=0;H.x=H.v=0;calm=null;slip=0;away=centering=false;seen=scrollY;
+    S.x=S.v=want=0;btn.setAttribute('aria-pressed','false');Y.x=Y.v=0;H.x=H.v=0;calm=null;slip=0;away=centering=false;seen=scrollY;
     drag.a=drag.b=drag.va=drag.vb=0;cancelAnimationFrame(tick);running=true;last=0;step(performance.now());
   };
   function rawP(){return Math.max(0,Math.min(1,(Y.x*1000-lift-tuck)/track))}
@@ -146,11 +146,13 @@
       }
     }
     if(!still)flow(y);
-    if(busy)next();else{running=false;last=0}
+    if(busy&&!hold)next();else{running=false;last=0}
   }
   var tick=0;
   function next(){tick=requestAnimationFrame(step)}
-  function ask(){if(!running){running=true;next()}}
+  /* 快速滚回顶部的途中模型看不见，先不画，省下时间让滚动顺滑 */
+  var hold=false;window.holdFrame=function(on){hold=on;if(!on)ask()};
+  function ask(){if(!hold&&!running){running=true;next()}}
   function resize(){stale=true;ask()}
   addEventListener('resize',resize);addEventListener('scroll',ask,{passive:true});
   /* 切换语言、字体加载完，高度会变，重新量一次 */

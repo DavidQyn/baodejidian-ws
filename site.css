@@ -78,8 +78,6 @@ p{margin:0}.soft{color:var(--pf-t--global--text--color--subtle)}
 .draw{background:var(--pf-t--global--background--color--secondary--default);color:var(--pf-t--global--text--color--subtle);padding:16px}
 .plan{display:block;width:100%;height:auto}
 .band{background:var(--pf-t--global--background--color--secondary--default);padding-block:80px}.band p{margin-top:8px;font-size:18px}
-/* 回到顶部时盖上来的首屏背景，在顶栏下面、其他内容上面 */
-.veil{position:fixed;inset:0;z-index:450;pointer-events:none;background:var(--pf-t--global--background--color--secondary--default)}
 /* 底栏：四栏，三栏链接加一栏公司信息，下面一条细线和版权行。间距全用 PatternFly 变量 */
 .foot{background:var(--pf-t--global--background--color--secondary--default);border-top:1px solid var(--pf-t--global--border--color--default);padding-block:var(--pf-t--global--spacer--2xl) var(--pf-t--global--spacer--lg);font-size:var(--pf-t--global--font--size--body--sm);color:var(--pf-t--global--text--color--subtle);line-height:1.5}
 .foot ul{list-style:none;margin:0;padding:0;display:grid;gap:var(--pf-t--global--spacer--xs);justify-items:start}
