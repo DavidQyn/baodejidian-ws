@@ -4,7 +4,7 @@
 .stage>.duo{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:24px;position:relative;z-index:1;height:100%;padding-block:32px;pointer-events:none;min-height:min-content}.stage .intro>*,.stage #open{pointer-events:auto}.intro,.stage .pic{will-change:transform,opacity}
 #slot{aspect-ratio:10/7.4}@media(min-width:768px){#slot{max-height:calc(var(--avail) - 140px)}}
 .caps{position:absolute;z-index:1;left:0;right:0;bottom:0;height:var(--avail);pointer-events:none}
-.cap{position:absolute;top:50%;width:min(34%,400px);margin-top:-80px;visibility:hidden;font-size:18px;color:var(--pf-t--global--text--color--subtle)}
+.cap{will-change:transform,opacity;position:absolute;top:50%;width:min(34%,400px);margin-top:-80px;visibility:hidden;font-size:18px;color:var(--pf-t--global--text--color--subtle)}
 .cap .big{font:700 clamp(32px,4vw,52px)/1.15 var(--pf-t--global--font--family--heading);color:var(--pf-t--global--text--color--regular);margin-bottom:12px;text-wrap:balance}
 .cap-note{position:absolute;bottom:24px;visibility:hidden;font-size:14px;color:var(--pf-t--global--text--color--subtle)}
 /* 接近正方形或竖着的窗口：文字居中放上面，模型放大放下面 */
