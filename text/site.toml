@@ -52,3 +52,22 @@ wechat = { zh = "微信", en = "WeChat" }
 phone = { zh = "电话", en = "Phone" }
 email = { zh = "邮箱", en = "Email" }
 address = { zh = "地址", en = "Address" }
+
+[about]
+title = { zh = "关于本站", en = "About this site" }
+design = { zh = "设计系统", en = "Design system" }
+stats = { zh = "访问统计", en = "Analytics" }
+stats_text = { zh = "没有装统计工具，不用 Cookie。", en = "None. No cookies." }
+outside = { zh = "外部加载", en = "Loaded from elsewhere" }
+outside_text = { zh = "没有。字体、样式和脚本都从本站加载。", en = "Nothing. Fonts, styles and scripts are served from this site." }
+hosting = { zh = "网站托管", en = "Hosting" }
+hosting_text = { zh = "GitHub Pages。GitHub 会按它的规则记录访问者的 IP 地址。", en = "GitHub Pages. GitHub logs visitor IP addresses under its own policy." }
+device = { zh = "保存在你的设备上", en = "Kept on your device" }
+device_text = { zh = "你选的语言和深浅色。用报价工具时，填写的内容也只保存在你的设备上。", en = "Your language and light or dark choice. Anything you enter in the quote tool also stays on your device." }
+search = { zh = "搜索", en = "Search" }
+search_text = { zh = "在你的浏览器里完成，输入的内容不会发出去。", en = "Runs in your browser. What you type is not sent anywhere." }
+licence = { zh = "授权", en = "Licence" }
+licence_text = { zh = "代码用 GPL-2.0。公司名称、标志、文案和照片不在内。", en = "GPL-2.0 for the code. The company name, logo, text and photos are not covered." }
+maker = { zh = "网站所有者", en = "Owner" }
+source = { zh = "源代码", en = "Source" }
+note = { zh = "首页的模型是结构示意，不是客户产品。", en = "The model on the home page is an illustration, not a customer product." }

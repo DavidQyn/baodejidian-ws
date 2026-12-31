@@ -1,0 +1,9 @@
+/* “关于本站”：PatternFly About modal，右下角的底纹用自己的标志图形 */
+#about .pf-v6-c-about-modal-box{flex:1;min-height:0;--pf-v6-c-about-modal-box--BackgroundImage:url(about.svg);--pf-v6-c-about-modal-box--BackgroundPosition:calc(100% + 40px) calc(100% + 24px)}
+#about[open]{display:flex}
+#about-t{margin:0;outline:0}
+.about-brand{display:inline-flex;align-items:center;gap:var(--pf-t--global--spacer--md);font:700 24px/1 var(--pf-t--global--font--family--heading)}
+.about-brand .mark{width:44px;height:33px;color:var(--pf-t--global--color--brand--default)}
+#about dl{--pf-v6-c-description-list--RowGap:var(--pf-t--global--spacer--md)}
+@media(max-width:767px){#about{width:100%;max-width:none;height:100%;max-height:none;margin:0;border:0;border-radius:0}}
+@media(max-width:991px){#about .pf-v6-c-about-modal-box{--pf-v6-c-about-modal-box--BackgroundSize:260px}}

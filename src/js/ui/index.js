@@ -7,3 +7,4 @@ import './anchors.js';
 import './search.js';
 import './spy.js';
 import './quote.js';
+import './about.js';
