@@ -1,5 +1,6 @@
 /* 语言和深浅色：按钮、提示文字、语言弹窗 */
 import {root,reduced,say} from './dom.js';
+import {show,hide,wire} from './box.js';
 import {pick_language,to_light,to_dark,menu,search,search_close} from '../../../.gen/ui.json';
 var langBtn=document.getElementById('lang'),themeBtn=document.getElementById('theme');
 /* 按钮的说明文字，跟着语言和深浅色变。语言按钮上本来就有字，读屏直接读那个字，不另设 aria-label */
@@ -24,14 +25,14 @@ var ask=document.getElementById('ask');
 function openAsk(){
   if(!ask.showModal){smooth(function(){remember(root.lang==='en'?'zh-CN':'en')});return} /* 没有弹窗功能的旧浏览器：直接换成另一种语言 */
   ask.querySelectorAll('[data-lang]').forEach(function(b){var on=b.dataset.lang===root.lang;b.setAttribute('aria-checked',String(on));b.classList.toggle('pf-m-selected',on)});
-  ask.showModal();ask.querySelector('[aria-checked=true]').focus();
+  show(ask);ask.querySelector('[aria-checked=true]').focus();
 }
 /* 中英文分开网址时：记住选择，再去另一种语言的同一页 */
 function goLang(l){try{localStorage.setItem('lang',l)}catch(e){}location.href=langBtn.dataset.other+location.hash}
 function remember(l){if(SPLIT&&l!==root.lang)return goLang(l);bd.setLang(l);try{localStorage.setItem('lang',l)}catch(e){}}
 langBtn.onclick=openAsk;
-document.getElementById('ask-x').onclick=function(){ask.close()};
-ask.onclick=function(e){var b=e.target.closest('[data-lang]');if(b)smooth(function(){remember(b.dataset.lang);ask.close()});else if(e.target===ask)ask.close()};
-ask.onclose=function(){if(!SPLIT)remember(root.lang)};
+wire(ask,document.getElementById('ask-x'));
+ask.addEventListener('click',function(e){var b=e.target.closest('[data-lang]');if(b)smooth(function(){remember(b.dataset.lang);ask.close()})});
+ask.addEventListener('close',function(){if(!SPLIT)remember(root.lang)});
 (function(){var had=null;try{had=localStorage.getItem('lang')}catch(e){}if(ask.showModal&&!SPLIT&&!had&&!/^(zh|en)/i.test(navigator.language||'zh'))openAsk()})();
 themeBtn.onclick=function(){smooth(bd.flipTheme)};

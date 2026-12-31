@@ -1,8 +1,20 @@
 /* 动画：时长和缓动用 PatternFly 的动画变量。出现时先快后慢，离开更短 */
 ::view-transition-old(root),::view-transition-new(root){animation-duration:var(--pf-t--global--motion--duration--lg);animation-timing-function:var(--pf-t--global--motion--timing-function--default)}
-dialog.pf-v6-c-modal-box{opacity:0;translate:0 12px;transition:opacity var(--pf-t--global--motion--duration--md) var(--pf-t--global--motion--timing-function--accelerate),translate var(--pf-t--global--motion--duration--md) var(--pf-t--global--motion--timing-function--accelerate),display var(--pf-t--global--motion--duration--md) allow-discrete,overlay var(--pf-t--global--motion--duration--md) allow-discrete}
-dialog.pf-v6-c-modal-box[open]{opacity:1;translate:none;transition-duration:var(--pf-t--global--motion--duration--lg);transition-timing-function:var(--pf-t--global--motion--timing-function--decelerate)}
-dialog::backdrop{opacity:0;transition:opacity var(--pf-t--global--motion--duration--md) linear,display var(--pf-t--global--motion--duration--md) allow-discrete,overlay var(--pf-t--global--motion--duration--md) allow-discrete}
-dialog[open]::backdrop{opacity:1}
-@starting-style{dialog.pf-v6-c-modal-box[open]{opacity:0;translate:0 12px}dialog[open]::backdrop{opacity:0}}
+/* 弹窗：离开时由 box.js 加上 out，播完再关 */
+dialog.pf-v6-c-modal-box{--away:0 12px;transition:opacity var(--pf-t--global--motion--duration--lg) var(--pf-t--global--motion--timing-function--decelerate),translate var(--pf-t--global--motion--duration--lg) var(--pf-t--global--motion--timing-function--decelerate)}
+dialog.pf-v6-c-modal-box.out{opacity:0;translate:var(--away);pointer-events:none;transition-duration:var(--pf-t--global--motion--duration--md);transition-timing-function:var(--pf-t--global--motion--timing-function--accelerate)}
+dialog::backdrop{transition:opacity var(--pf-t--global--motion--duration--md) linear}
+dialog.out::backdrop{opacity:0}
+@starting-style{dialog.pf-v6-c-modal-box[open]{opacity:0;translate:var(--away)}dialog[open]::backdrop{opacity:0}}
+/* 手机上占满整屏的弹窗：像系统的面板一样从下面滑上来，再滑下去 */
+@media(max-width:767px){
+  #quote,#about{--away:0 100%}
+  #quote.out,#about.out{opacity:1;transition-duration:360ms}
+  @starting-style{#quote#quote[open],#about#about[open]{opacity:1}}
+}
+/* 触屏：手指一点马上动起来，再慢慢停住（和苹果系统面板同一种曲线）；点的时候不闪灰块 */
+@media(hover:none) and (pointer:coarse){
+  :root{--pf-t--global--motion--timing-function--decelerate:cubic-bezier(.32,.72,0,1);--pf-t--global--motion--timing-function--accelerate:cubic-bezier(.32,.72,0,1);--pf-t--global--motion--duration--xl:500ms;-webkit-tap-highlight-color:transparent}
+  a,button{touch-action:manipulation}
+}
 .swapping dialog.pf-v6-c-modal-box,.swapping dialog::backdrop{transition:none}
