@@ -1,11 +1,15 @@
 /* 本站自己的样式，只补 PatternFly 没有的部分
    字体：苹果设备（html 上有 apple 类）用系统自带的苹果字体（-apple-system，不下载、不分发字体文件）；
-   其他设备用 Red Hat 字体（SIL OFL 1.1，免费商用，授权文本在 fonts/OFL.txt）；中文用各系统自带的中文字体 */
-@font-face{font-family:"Red Hat Text";src:url(fonts/RedHatTextVF.woff2) format("woff2");font-weight:300 700;font-display:swap;unicode-range:U+0000-024F,U+2000-206F,U+20A0-20BF,U+2122}
-@font-face{font-family:"Red Hat Display";src:url(fonts/RedHatDisplayVF.woff2) format("woff2");font-weight:300 900;font-display:swap;unicode-range:U+0000-024F,U+2000-206F,U+20A0-20BF,U+2122}
+   其他设备用 Red Hat 字体（SIL OFL 1.1，免费商用，授权文本在 fonts/OFL.txt）。只留本站用到的字符，去掉细体，
+   OFL 不许改过的字体沿用原名，所以叫 BD Text / BD Display。增加字符：改下面的 unicode-range，再运行 build.py --fonts；中文用各系统自带的中文字体 */
+@font-face{font-family:"BD Text";src:url(fonts/bd-text.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+20-7E,U+A0,U+A9,U+AE,U+B0-B3,U+B5,U+B7,U+D7-D8,U+F8,U+2013-2014,U+2018-2019,U+201C-201D,U+2022,U+2026,U+20AC,U+2122}
+@font-face{font-family:"BD Display";src:url(fonts/bd-display.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+20-7E,U+A0,U+A9,U+AE,U+B0-B3,U+B5,U+B7,U+D7-D8,U+F8,U+2013-2014,U+2018-2019,U+201C-201D,U+2022,U+2026,U+20AC,U+2122}
+/* 字体下载完之前先用 Arial，缩放到一样宽一样高，换字体时不跳 */
+@font-face{font-family:"BD Text Fallback";src:local("Arial"),local("Liberation Sans");size-adjust:99.8%;ascent-override:102%;descent-override:30.5%;line-gap-override:0%;unicode-range:U+20-7E,U+A0,U+A9,U+AE,U+B0-B3,U+B5,U+B7,U+D7-D8,U+F8,U+2013-2014,U+2018-2019,U+201C-201D,U+2022,U+2026,U+20AC,U+2122}
+@font-face{font-family:"BD Display Fallback";src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold");font-weight:400 700;size-adjust:96.2%;ascent-override:105.8%;descent-override:31.7%;line-gap-override:0%;unicode-range:U+20-7E,U+A0,U+A9,U+AE,U+B0-B3,U+B5,U+B7,U+D7-D8,U+F8,U+2013-2014,U+2018-2019,U+201C-201D,U+2022,U+2026,U+20AC,U+2122}
 :root{
-  --pf-t--global--font--family--body:"Red Hat Text","PingFang SC","Noto Sans SC","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
-  --pf-t--global--font--family--heading:"Red Hat Display","PingFang SC","Noto Sans SC","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+  --pf-t--global--font--family--body:"BD Text","BD Text Fallback","PingFang SC","Noto Sans SC","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+  --pf-t--global--font--family--heading:"BD Display","BD Display Fallback","PingFang SC","Noto Sans SC","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
 }
 /* 全站的缓动：开始慢、中间快、结尾慢慢停下 */
 :root{
