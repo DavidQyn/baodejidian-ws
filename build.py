@@ -95,8 +95,14 @@ def stage_last(html):
     """模型脚本不挡首屏：低优先级提前下载，等网页读完再运行；下载失败就用没有动画的静态版"""
     m=re.search(r'<script src="([^"]*stage\.js[^"]*)"[^>]*></script>',html)
     if not m:return html
-    html=html.replace(m[0],f'<script src="{m[1]}" defer onerror="window.pageSafe&&pageSafe()"></script>')
+    html=html.replace(m[0],f'<script src="{m[1]}" defer></script>')
     return html.replace('<!--CSS-->',f'<link rel="preload" as="script" fetchpriority="low" href="{m[1]}">\n<!--CSS-->')
+
+def policy(html):
+    """内容安全策略：只许运行本站的脚本和写在网页里的那一段（按指纹认），不许连外部网站"""
+    own=[f"'sha256-{base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()}'" for s in re.findall(r'<script>(.*?)</script>',html,re.S)]
+    rule=f"default-src 'none'; script-src 'self' {' '.join(own)}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'self'; form-action 'none'; base-uri 'none'"
+    return re.sub(r'<meta charset="?utf-8"?>',lambda m:m[0]+f'<meta http-equiv="Content-Security-Policy" content="{rule}">',html,count=1)
 
 def finish(html,up):
     """样式里的图片、字体改成相对本页的网址；所有引用加版本号＝内容指纹，内容不变网址不变"""
@@ -122,14 +128,14 @@ def main():
                 home='' if name=='home' else ('../'*p['path'].count('/')),other='' if not SPLIT else up+('' if lang=='en' else 'en/')+p['path'],asset=lambda f:f'{up}{f}@@{f}@@',head_js=Markup(head))
             f=OUT/path/'index.html';f.parent.mkdir(parents=True,exist_ok=True);f.write_text(stage_last(html),'utf8');made.append((f,up))
     subprocess.run(['node','assets.mjs','css',str(OUT)],cwd=ROOT,check=True);(OUT/'.nojekyll').touch()
-    for f,up in made:f.write_text(finish(f.read_text('utf8'),up),'utf8')
+    for f,up in made:f.write_text(policy(finish(f.read_text('utf8'),up)),'utf8')
     check_chars([(str(f.relative_to(OUT)),f.read_text('utf8')) for f,up in made])
     if '--preview' in sys.argv:preview()
 
 def preview():
     """把首页的脚本、字体、图片都塞进一个文件，可以在 srcdoc 小窗里打开。放在 preview/，不随网站发布"""
     data=lambda m:f'url(data:{mimetypes.guess_type(m[1])[0] or "font/woff2"};base64,{base64.b64encode((OUT/m[1]).read_bytes()).decode()})'
-    h=(OUT/'index.html').read_text('utf8')
+    h=re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>','',(OUT/'index.html').read_text('utf8')) # 预览的脚本都写在网页里，不用策略
     h=re.sub(r'<script src="([\w.]+\.js)[^>]*></script>',lambda m:'<script>'+(OUT/m[1]).read_text('utf8').replace('</script','<\\/script')+'</script>',h)
     h=re.sub(r'<style>.*?</style>',lambda s:re.sub(r'url\((?!data:|#)([^)?]+)[^)]*\)',data,s[0]),h,flags=re.S)
     h=re.sub(r'<link rel="(?:icon|preload)"[^>]*>','',h)

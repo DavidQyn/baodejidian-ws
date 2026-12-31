@@ -4,7 +4,7 @@ import {title} from '../../.gen/ui.json';
 window.bd={onChange:null,stage:null,safe:false,later:false};
 /* html 上的 js 类表示脚本在工作。pageSafe() 去掉它，页面变成不带动画的静态版，可以重复调用。
    三种情况会调用：stage 自己出错、stage.js 下载失败、下载了但没跑完（bd.check 发现 bd.stage 还是空的）。
-   stage.js 如果要等 load 事件之后才加载，先设 bd.later=true，并在那个 script 上写 onload="bd.check()" onerror="pageSafe()" */
+   安全策略不允许在标签里写 onerror，所以下载失败在这里统一监听。stage.js 如果要等 load 事件之后才加载，先设 bd.later=true，加载完自己调用 bd.check() */
 document.documentElement.classList.add('js');
 window.pageSafe=function(){
   if(bd.safe)return;bd.safe=true;bd.stage=null;document.documentElement.classList.remove('js');
@@ -12,6 +12,7 @@ window.pageSafe=function(){
 };
 bd.check=function(){if(!bd.stage&&document.getElementById('stage'))pageSafe()};
 addEventListener('load',function(){if(!bd.later)bd.check()});
+addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='SCRIPT'&&/stage\.js/.test(t.src))pageSafe()},true);
 /* 语言：先看访客手动选过的，再看浏览器语言。中文浏览器显示中文，其他显示英文 */
 /* 深浅色：访客手动选过就用选的，否则跟随系统，系统切换时网页也跟着变 */
 /* 识别苹果设备（iPhone、iPad、Mac），用来换成苹果系统字体 */
