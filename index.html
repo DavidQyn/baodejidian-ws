@@ -39,9 +39,14 @@ if(/Mac|iPhone|iPad|iPod/.test(navigator.platform||navigator.userAgent))document
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
-<header class="pf-v6-c-masthead pf-m-display-inline" id="top"><div class="pf-v6-c-masthead__main"><div class="pf-v6-c-masthead__brand"><a class="logo" href="#top"><span lang="zh-CN">宝德机电</span><span lang="en">Baode</span></a></div></div>
+<header class="pf-v6-c-masthead pf-m-display-inline" id="top"><div class="pf-v6-c-masthead__main"><span class="pf-v6-c-masthead__toggle"><button class="pf-v6-c-button pf-m-hamburger pf-m-plain" type="button" id="side-btn" aria-expanded="false" aria-controls="side"><span class="pf-v6-c-button__icon"><svg viewBox="0 0 10 10" class="pf-v6-c-button--hamburger-icon pf-v6-svg" width="1em" height="1em" aria-hidden="true"><path class="pf-v6-c-button--hamburger-icon--top" d="M1,1 L9,1"/><path class="pf-v6-c-button--hamburger-icon--middle" d="M1,5 L9,5"/><path class="pf-v6-c-button--hamburger-icon--arrow" d="M1,5 L1,5 L1,5"/><path class="pf-v6-c-button--hamburger-icon--bottom" d="M9,9 L1,9"/></svg></span></button></span><div class="pf-v6-c-masthead__brand"><a class="logo" href="#top"><span lang="zh-CN">宝德机电</span><span lang="en">Baode</span></a></div></div>
 <div class="pf-v6-c-masthead__content"><div class="top"><nav class="pf-v6-c-nav pf-m-horizontal menu"><ul class="pf-v6-c-nav__list" role="list"><li class="pf-v6-c-nav__item"><a class="pf-v6-c-nav__link" href="#work"><span class="pf-v6-c-nav__link-text"><span lang="zh-CN">代工项目</span><span lang="en">Work</span></span></a></li><li class="pf-v6-c-nav__item"><a class="pf-v6-c-nav__link" href="#scope"><span class="pf-v6-c-nav__link-text"><span lang="zh-CN">接单范围</span><span lang="en">Capabilities</span></span></a></li><li class="pf-v6-c-nav__item"><a class="pf-v6-c-nav__link" href="#order"><span class="pf-v6-c-nav__link-text"><span lang="zh-CN">下单流程</span><span lang="en">Ordering</span></span></a></li></ul></nav>
-<div class="tools"><button class="pf-v6-c-button pf-m-plain" type="button" id="lang" aria-haspopup="dialog"><span class="pf-v6-c-button__icon pf-m-start"><svg class="pf-v6-svg" fill="currentColor" viewBox="0 0 496 512" aria-hidden="true" width="1em" height="1em"><path d="M336.5 160C322 70.7 287.8 8 248 8s-74 62.7-88.5 152h177zM152 256c0 22.2 1.2 43.5 3.3 64h185.3c2.1-20.5 3.3-41.8 3.3-64s-1.2-43.5-3.3-64H155.3c-2.1 20.5-3.3 41.8-3.3 64zm324.7-96c-28.6-67.9-86.5-120.4-158-141.6 24.4 33.8 41.2 84.7 50 141.6h108zM177.2 18.4C105.8 39.6 47.8 92.1 19.3 160h108c8.7-56.9 25.5-107.8 49.9-141.6zM487.4 192H372.7c2.1 21 3.3 42.5 3.3 64s-1.2 43-3.3 64h114.6c5.5-20.5 8.6-41.8 8.6-64s-3.1-43.5-8.5-64zM120 256c0-21.5 1.2-43 3.3-64H8.6C3.2 212.5 0 233.8 0 256s3.2 43.5 8.6 64h114.6c-2-21-3.2-42.5-3.2-64zm39.5 96c14.5 89.3 48.7 152 88.5 152s74-62.7 88.5-152h-177zm159.3 141.6c71.4-21.2 129.4-73.7 158-141.6h-108c-8.8 56.9-25.6 107.8-50 141.6zM19.3 352c28.6 67.9 86.5 120.4 158 141.6-24.4-33.8-41.2-84.7-50-141.6h-108z"/></svg></span><span class="pf-v6-c-button__text"><span lang="zh-CN">简体中文</span><span lang="en">English</span></span></button><button class="pf-v6-c-button pf-m-plain" type="button" id="theme"><span class="pf-v6-c-button__icon"><svg class="pf-v6-svg moon" fill="currentColor" viewBox="0 0 512 512" aria-hidden="true" width="1em" height="1em"><path d="M283.211 512c78.962 0 151.079-35.925 198.857-94.792 7.068-8.708-.639-21.43-11.562-19.35-124.203 23.654-238.262-71.576-238.262-196.954 0-72.222 38.662-138.635 101.498-174.394 9.686-5.512 7.25-20.197-3.756-22.23A258.156 258.156 0 0 0 283.211 0c-141.309 0-256 114.511-256 256 0 141.309 114.511 256 256 256z"/></svg><svg class="pf-v6-svg sun" fill="currentColor" viewBox="0 0 32 32" aria-hidden="true" width="1em" height="1em"><path d="M16 7c-4.963 0-9 4.038-9 9s4.037 9 9 9 9-4.038 9-9-4.037-9-9-9Zm0 16c-3.859 0-7-3.14-7-7s3.141-7 7-7 7 3.14 7 7-3.141 7-7 7ZM15 4V1a1 1 0 1 1 2 0v3a1 1 0 1 1-2 0Zm2 24v3a1 1 0 1 1-2 0v-3a1 1 0 1 1 2 0Zm15-12a1 1 0 0 1-1 1h-3a1 1 0 1 1 0-2h3a1 1 0 0 1 1 1ZM4 17H1a1 1 0 1 1 0-2h3a1 1 0 1 1 0 2Zm3.707 7.293a.999.999 0 0 1 0 1.414l-2 2a.997.997 0 0 1-1.414 0 .999.999 0 0 1 0-1.414l2-2a.999.999 0 0 1 1.414 0ZM24.293 7.707a.999.999 0 0 1 0-1.414l2-2a.999.999 0 1 1 1.414 1.414l-2 2a.997.997 0 0 1-1.414 0Zm-20-2a.999.999 0 1 1 1.414-1.414l2 2a.999.999 0 1 1-1.414 1.414l-2-2Zm23.414 20.586a.999.999 0 1 1-1.414 1.414l-2-2a.999.999 0 1 1 1.414-1.414l2 2Z"/></svg></span></button></div><a class="pf-v6-c-button pf-m-primary cta" href="#contact"><span class="pf-v6-c-button__text"><span lang="zh-CN">发图询价</span><span lang="en">Get a quote</span></span></a></div></div></header>
+<div class="tools"><button class="pf-v6-c-button pf-m-plain" type="button" id="lang" aria-haspopup="dialog"><span class="pf-v6-c-button__icon pf-m-start"><svg class="pf-v6-svg" fill="currentColor" viewBox="0 0 496 512" aria-hidden="true" width="1em" height="1em"><path d="M336.5 160C322 70.7 287.8 8 248 8s-74 62.7-88.5 152h177zM152 256c0 22.2 1.2 43.5 3.3 64h185.3c2.1-20.5 3.3-41.8 3.3-64s-1.2-43.5-3.3-64H155.3c-2.1 20.5-3.3 41.8-3.3 64zm324.7-96c-28.6-67.9-86.5-120.4-158-141.6 24.4 33.8 41.2 84.7 50 141.6h108zM177.2 18.4C105.8 39.6 47.8 92.1 19.3 160h108c8.7-56.9 25.5-107.8 49.9-141.6zM487.4 192H372.7c2.1 21 3.3 42.5 3.3 64s-1.2 43-3.3 64h114.6c5.5-20.5 8.6-41.8 8.6-64s-3.1-43.5-8.5-64zM120 256c0-21.5 1.2-43 3.3-64H8.6C3.2 212.5 0 233.8 0 256s3.2 43.5 8.6 64h114.6c-2-21-3.2-42.5-3.2-64zm39.5 96c14.5 89.3 48.7 152 88.5 152s74-62.7 88.5-152h-177zm159.3 141.6c71.4-21.2 129.4-73.7 158-141.6h-108c-8.8 56.9-25.6 107.8-50 141.6zM19.3 352c28.6 67.9 86.5 120.4 158 141.6-24.4-33.8-41.2-84.7-50-141.6h-108z"/></svg></span><span class="pf-v6-c-button__text"><span lang="zh-CN">简体中文</span><span lang="en">English</span></span></button><button class="pf-v6-c-button pf-m-plain" type="button" id="theme"><span class="pf-v6-c-button__icon"><svg class="pf-v6-svg moon" fill="currentColor" viewBox="0 0 512 512" aria-hidden="true" width="1em" height="1em"><path d="M283.211 512c78.962 0 151.079-35.925 198.857-94.792 7.068-8.708-.639-21.43-11.562-19.35-124.203 23.654-238.262-71.576-238.262-196.954 0-72.222 38.662-138.635 101.498-174.394 9.686-5.512 7.25-20.197-3.756-22.23A258.156 258.156 0 0 0 283.211 0c-141.309 0-256 114.511-256 256 0 141.309 114.511 256 256 256z"/></svg><svg class="pf-v6-svg sun" fill="currentColor" viewBox="0 0 32 32" aria-hidden="true" width="1em" height="1em"><path d="M16 7c-4.963 0-9 4.038-9 9s4.037 9 9 9 9-4.038 9-9-4.037-9-9-9Zm0 16c-3.859 0-7-3.14-7-7s3.141-7 7-7 7 3.14 7 7-3.141 7-7 7ZM15 4V1a1 1 0 1 1 2 0v3a1 1 0 1 1-2 0Zm2 24v3a1 1 0 1 1-2 0v-3a1 1 0 1 1 2 0Zm15-12a1 1 0 0 1-1 1h-3a1 1 0 1 1 0-2h3a1 1 0 0 1 1 1ZM4 17H1a1 1 0 1 1 0-2h3a1 1 0 1 1 0 2Zm3.707 7.293a.999.999 0 0 1 0 1.414l-2 2a.997.997 0 0 1-1.414 0 .999.999 0 0 1 0-1.414l2-2a.999.999 0 0 1 1.414 0ZM24.293 7.707a.999.999 0 0 1 0-1.414l2-2a.999.999 0 1 1 1.414 1.414l-2 2a.997.997 0 0 1-1.414 0Zm-20-2a.999.999 0 1 1 1.414-1.414l2 2a.999.999 0 1 1-1.414 1.414l-2-2Zm23.414 20.586a.999.999 0 1 1-1.414 1.414l-2-2a.999.999 0 1 1 1.414-1.414l2 2Z"/></svg></span></button><div id="find"><div class="pf-v6-c-input-group pf-m-search-expandable pf-m-expand-start pf-m-plain" id="find-box"><div class="pf-v6-c-input-group__item pf-m-search-input"><div class="pf-v6-c-text-input-group"><div class="pf-v6-c-text-input-group__main pf-m-icon"><span class="pf-v6-c-text-input-group__text"><span class="pf-v6-c-text-input-group__icon"><svg class="pf-v6-svg" fill="currentColor" viewBox="0 0 512 512" aria-hidden="true" width="1em" height="1em"><path d="M505 442.7L405.3 343c-4.5-4.5-10.6-7-17-7H372c27.6-35.3 44-79.7 44-128C416 93.1 322.9 0 208 0S0 93.1 0 208s93.1 208 208 208c48.3 0 92.7-16.4 128-44v16.3c0 6.4 2.5 12.5 7 17l99.7 99.7c9.4 9.4 24.6 9.4 33.9 0l28.3-28.3c9.4-9.4 9.4-24.6.1-34zM208 336c-70.7 0-128-57.2-128-128 0-70.7 57.2-128 128-128 70.7 0 128 57.2 128 128 0 70.7-57.2 128-128 128z"/></svg></span><input class="pf-v6-c-text-input-group__text-input" type="text" id="find-in" enterkeyhint="search" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="find-list" aria-autocomplete="list"></span></div></div></div><div class="pf-v6-c-input-group__item pf-m-search-expand pf-m-plain"><button class="pf-v6-c-button pf-m-plain" type="button" id="find-open" aria-expanded="false"><span class="pf-v6-c-button__icon"><svg class="pf-v6-svg" fill="currentColor" viewBox="0 0 512 512" aria-hidden="true" width="1em" height="1em"><path d="M505 442.7L405.3 343c-4.5-4.5-10.6-7-17-7H372c27.6-35.3 44-79.7 44-128C416 93.1 322.9 0 208 0S0 93.1 0 208s93.1 208 208 208c48.3 0 92.7-16.4 128-44v16.3c0 6.4 2.5 12.5 7 17l99.7 99.7c9.4 9.4 24.6 9.4 33.9 0l28.3-28.3c9.4-9.4 9.4-24.6.1-34zM208 336c-70.7 0-128-57.2-128-128 0-70.7 57.2-128 128-128 70.7 0 128 57.2 128 128 0 70.7-57.2 128-128 128z"/></svg></span></button></div><div class="pf-v6-c-input-group__item pf-m-search-action pf-m-plain"><button class="pf-v6-c-button pf-m-plain" type="button" id="find-x"><span class="pf-v6-c-button__icon"><svg class="pf-v6-svg" fill="currentColor" viewBox="0 0 352 512" aria-hidden="true" width="1em" height="1em"><path d="M242.72 256l100.07-100.07c12.28-12.28 12.28-32.19 0-44.48l-22.24-22.24c-12.28-12.28-32.19-12.28-44.48 0L176 189.28 75.93 89.21c-12.28-12.28-32.19-12.28-44.48 0L9.21 111.45c-12.28 12.28-12.28 32.19 0 44.48L109.28 256 9.21 356.07c-12.28 12.28-12.28 32.19 0 44.48l22.24 22.24c12.28 12.28 32.2 12.28 44.48 0L176 322.72l100.07 100.07c12.28 12.28 32.2 12.28 44.48 0l22.24-22.24c12.28-12.28 12.28-32.19 0-44.48L242.72 256z"/></svg></span></button></div></div><div class="pf-v6-c-menu" id="find-out" hidden><div class="pf-v6-c-menu__content"><ul class="pf-v6-c-menu__list" role="listbox" id="find-list" aria-label="搜索结果 / Search results"></ul></div></div></div></div><a class="pf-v6-c-button pf-m-primary cta" href="#contact"><span class="pf-v6-c-button__text"><span lang="zh-CN">发图询价</span><span lang="en">Get a quote</span></span></a></div></div></header>
+<div class="pf-v6-c-backdrop" id="side-shade"></div>
+<aside id="side"><nav class="pf-v6-c-nav" aria-label="菜单 / Menu">
+<section class="pf-v6-c-nav__section" aria-labelledby="g1"><h2 class="pf-v6-c-nav__section-title" id="g1"><span lang="zh-CN">网站内容</span><span lang="en">On this site</span></h2><ul class="pf-v6-c-nav__list" role="list"><li class="pf-v6-c-nav__item"><a class="pf-v6-c-nav__link" href="#work"><span class="pf-v6-c-nav__link-text"><span lang="zh-CN">代工项目</span><span lang="en">Work</span></span></a></li><li class="pf-v6-c-nav__item"><a class="pf-v6-c-nav__link" href="#scope"><span class="pf-v6-c-nav__link-text"><span lang="zh-CN">接单范围</span><span lang="en">Capabilities</span></span></a></li><li class="pf-v6-c-nav__item"><a class="pf-v6-c-nav__link" href="#order"><span class="pf-v6-c-nav__link-text"><span lang="zh-CN">下单流程</span><span lang="en">Ordering</span></span></a></li></ul></section>
+<section class="pf-v6-c-nav__section" aria-labelledby="g2"><h2 class="pf-v6-c-nav__section-title" id="g2"><span lang="zh-CN">联系我们</span><span lang="en">Contact</span></h2><ul class="pf-v6-c-nav__list" role="list"><li class="pf-v6-c-nav__item"><a class="pf-v6-c-nav__link" href="#contact"><span class="pf-v6-c-nav__link-text"><span lang="zh-CN">发图询价</span><span lang="en">Get a quote</span></span></a></li><li class="pf-v6-c-nav__item"><a class="pf-v6-c-nav__link" href="tel:+8613961706625"><span class="pf-v6-c-nav__link-text"><span lang="zh-CN">拨打电话</span><span lang="en">Call</span></span></a></li></ul></section>
+</nav></aside>
 <main>
 <section class="hero"><div class="wrap duo"><div><p class="kicker"><span lang="zh-CN">新能源汽车电池包外框架代工</span><span lang="en">EV battery pack frame manufacturing</span></p><h1><span lang="zh-CN">来图加工，按单生产</span><span lang="en">Built to your drawings</span></h1><p class="lead"><span lang="zh-CN">你提供图纸，我们负责生产。宝德机电长期为客户代工新能源汽车的金属电池包外框架。</span><span lang="en">You supply the drawings and we handle production. Baode has long made metal battery pack frames for electric vehicle customers.</span></p>
 <div class="acts"><a class="pf-v6-c-button pf-m-primary pf-m-display-lg" href="#contact"><span class="pf-v6-c-button__text"><span lang="zh-CN">发图询价</span><span lang="en">Get a quote</span></span></a><a class="pf-v6-c-button pf-m-secondary pf-m-display-lg" href="#scope"><span class="pf-v6-c-button__text"><span lang="zh-CN">查看接单范围</span><span lang="en">See capabilities</span></span></a></div></div>
@@ -54,6 +59,7 @@ if(/Mac|iPhone|iPad|iPod/.test(navigator.platform||navigator.userAgent))document
 <dl class="pf-v6-c-description-list pf-m-horizontal"><div class="pf-v6-c-description-list__group"><dt class="pf-v6-c-description-list__term"><span class="pf-v6-c-description-list__text"><span lang="zh-CN">电话</span><span lang="en">Phone</span></span></dt><dd class="pf-v6-c-description-list__description"><div class="pf-v6-c-description-list__text"><a href="tel:+8613961706625">+86 139 6170 6625</a></div></dd></div><div class="pf-v6-c-description-list__group"><dt class="pf-v6-c-description-list__term"><span class="pf-v6-c-description-list__text"><span lang="zh-CN">邮箱</span><span lang="en">Email</span></span></dt><dd class="pf-v6-c-description-list__description"><div class="pf-v6-c-description-list__text"><span><span lang="zh-CN"><mark>待填：邮箱</mark></span><span lang="en"><mark>To fill in: email</mark></span></span></div></dd></div><div class="pf-v6-c-description-list__group"><dt class="pf-v6-c-description-list__term"><span class="pf-v6-c-description-list__text"><span lang="zh-CN">微信</span><span lang="en">WeChat</span></span></dt><dd class="pf-v6-c-description-list__description"><div class="pf-v6-c-description-list__text"><span lang="zh-CN"><mark>待填：微信号</mark></span><span lang="en"><mark>To fill in: WeChat ID</mark></span></div></dd></div><div class="pf-v6-c-description-list__group"><dt class="pf-v6-c-description-list__term"><span class="pf-v6-c-description-list__text"><span lang="zh-CN">地址</span><span lang="en">Address</span></span></dt><dd class="pf-v6-c-description-list__description"><div class="pf-v6-c-description-list__text"><span lang="zh-CN"><mark>待填：地址</mark></span><span lang="en"><mark>To fill in: address</mark></span></div></dd></div></dl></div></section>
 </main>
 <footer><div class="wrap foot"><strong><span lang="zh-CN">宝德机电</span><span lang="en">Baode Electromechanical</span></strong><nav><a href="#work"><span lang="zh-CN">代工项目</span><span lang="en">Work</span></a><a href="#scope"><span lang="zh-CN">接单范围</span><span lang="en">Capabilities</span></a><a href="#order"><span lang="zh-CN">下单流程</span><span lang="en">Ordering</span></a><a href="#contact"><span lang="zh-CN">联系</span><span lang="en">Contact</span></a></nav><span class="soft">© <span lang="zh-CN">宝德机电</span><span lang="en">Baode Electromechanical</span></span></div></footer>
+<div class="pf-v6-c-back-to-top away" id="totop"><a class="pf-v6-c-button pf-m-primary" href="#top"><span class="pf-v6-c-button__text"><span lang="zh-CN">回到顶部</span><span lang="en">Back to top</span></span><span class="pf-v6-c-button__icon pf-m-end"><svg class="pf-v6-svg" fill="currentColor" viewBox="0 0 32 32" aria-hidden="true" width="1em" height="1em"><path d="M27.707 12.293 17.061 1.646a1.501 1.501 0 0 0-2.121 0L4.293 12.293a.999.999 0 1 0 1.414 1.414L15 4.414V30a1 1 0 0 0 2 0V4.414l9.293 9.293a.997.997 0 0 0 1.414 0 .999.999 0 0 0 0-1.414Z"/></svg></span></a></div>
 <div class="pf-v6-c-back-to-top away" id="dock"><div class="pf-v6-c-menu" id="dock-menu" hidden><div class="pf-v6-c-menu__content"><ul class="pf-v6-c-menu__list" role="menu" aria-labelledby="dock-btn"><li class="pf-v6-c-menu__list-item" role="none"><a class="pf-v6-c-menu__item" role="menuitem" href="tel:+8613961706625"><span class="pf-v6-c-menu__item-main"><span class="pf-v6-c-menu__item-icon"><svg class="pf-v6-svg" fill="currentColor" viewBox="0 0 512 512" aria-hidden="true" width="1em" height="1em"><path d="M493.4 24.6l-104-24c-11.3-2.6-22.9 3.3-27.5 13.9l-48 112c-4.2 9.8-1.4 21.3 6.9 28l60.6 49.6c-36 76.7-98.9 140.5-177.2 177.2l-49.6-60.6c-6.8-8.3-18.2-11.1-28-6.9l-112 48C3.9 366.5-2 378.1.6 389.4l24 104C27.1 504.2 36.7 512 48 512c256.1 0 464-207.5 464-464 0-11.2-7.7-20.9-18.6-23.4z"/></svg></span><span class="pf-v6-c-menu__item-text"><span lang="zh-CN">拨打电话</span><span lang="en">Call</span></span></span></a></li><li class="pf-v6-c-menu__list-item" role="none"><a class="pf-v6-c-menu__item" role="menuitem" href="#contact"><span class="pf-v6-c-menu__item-main"><span class="pf-v6-c-menu__item-icon"><svg class="pf-v6-svg" fill="currentColor" viewBox="0 0 512 512" aria-hidden="true" width="1em" height="1em"><path d="M502.3 190.8c3.9-3.1 9.7-.2 9.7 4.7V400c0 26.5-21.5 48-48 48H48c-26.5 0-48-21.5-48-48V195.6c0-5 5.7-7.8 9.7-4.7 22.4 17.4 52.1 39.5 154.1 113.6 21.1 15.4 56.7 47.8 92.2 47.6 35.7.3 72-32.8 92.3-47.6 102-74.1 131.6-96.3 154-113.7zM256 320c23.2.4 56.6-29.2 73.4-41.4 132.7-96.3 142.8-104.7 173.4-128.7 5.8-4.5 9.2-11.5 9.2-18.9v-19c0-26.5-21.5-48-48-48H48C21.5 64 0 85.5 0 112v19c0 7.4 3.4 14.3 9.2 18.9 30.6 23.9 40.7 32.4 173.4 128.7 16.8 12.2 50.2 41.8 73.4 41.4z"/></svg></span><span class="pf-v6-c-menu__item-text"><span lang="zh-CN">发邮件</span><span lang="en">Email</span></span></span></a></li></ul></div></div><button class="pf-v6-c-button pf-m-primary" type="button" id="dock-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="dock-menu"><span class="pf-v6-c-button__text"><span lang="zh-CN">联系</span><span lang="en">Contact</span></span><span class="pf-v6-c-button__icon pf-m-end"><svg class="pf-v6-svg" fill="currentColor" viewBox="0 0 512 512" aria-hidden="true" width="1em" height="1em"><path d="M493.4 24.6l-104-24c-11.3-2.6-22.9 3.3-27.5 13.9l-48 112c-4.2 9.8-1.4 21.3 6.9 28l60.6 49.6c-36 76.7-98.9 140.5-177.2 177.2l-49.6-60.6c-6.8-8.3-18.2-11.1-28-6.9l-112 48C3.9 366.5-2 378.1.6 389.4l24 104C27.1 504.2 36.7 512 48 512c256.1 0 464-207.5 464-464 0-11.2-7.7-20.9-18.6-23.4z"/></svg></span></button></div>
 <dialog class="pf-v6-c-modal-box" id="ask" aria-labelledby="ask-t"><div class="pf-v6-c-modal-box__close"><button class="pf-v6-c-button pf-m-plain" type="button" id="ask-x" aria-label="关闭 / Close"><span class="pf-v6-c-button__icon"><svg class="pf-v6-svg" fill="currentColor" viewBox="0 0 352 512" aria-hidden="true" width="1em" height="1em"><path d="M242.72 256l100.07-100.07c12.28-12.28 12.28-32.19 0-44.48l-22.24-22.24c-12.28-12.28-32.19-12.28-44.48 0L176 189.28 75.93 89.21c-12.28-12.28-32.19-12.28-44.48 0L9.21 111.45c-12.28 12.28-12.28 32.19 0 44.48L109.28 256 9.21 356.07c-12.28 12.28-12.28 32.19 0 44.48l22.24 22.24c12.28 12.28 32.2 12.28 44.48 0L176 322.72l100.07 100.07c12.28 12.28 32.2 12.28 44.48 0l22.24-22.24c12.28-12.28 12.28-32.19 0-44.48L242.72 256z"/></svg></span></button></div><header class="pf-v6-c-modal-box__header"><h1 class="pf-v6-c-modal-box__title" id="ask-t"><span class="pf-v6-c-modal-box__title-text">选择语言 / Choose a language</span></h1></header><div class="pf-v6-c-modal-box__body"><button type="button" class="opt keep" lang="zh-CN" data-lang="zh-CN"><span>简体中文</span><svg class="pf-v6-svg tick" fill="currentColor" viewBox="0 0 512 512" aria-hidden="true" width="1em" height="1em"><path d="M173.898 439.404l-166.4-166.4c-9.997-9.997-9.997-26.206 0-36.204l36.203-36.204c9.997-9.998 26.207-9.998 36.204 0L192 312.69 432.095 72.596c9.997-9.997 26.207-9.997 36.204 0l36.203 36.204c9.997 9.997 9.997 26.206 0 36.204l-294.4 294.401c-9.998 9.997-26.207 9.997-36.204-.001z"/></svg></button><button type="button" class="opt keep" lang="en" data-lang="en"><span>English</span><svg class="pf-v6-svg tick" fill="currentColor" viewBox="0 0 512 512" aria-hidden="true" width="1em" height="1em"><path d="M173.898 439.404l-166.4-166.4c-9.997-9.997-9.997-26.206 0-36.204l36.203-36.204c9.997-9.998 26.207-9.998 36.204 0L192 312.69 432.095 72.596c9.997-9.997 26.207-9.997 36.204 0l36.203 36.204c9.997 9.997 9.997 26.206 0 36.204l-294.4 294.401c-9.998 9.997-26.207 9.997-36.204-.001z"/></svg></button></div></dialog>
 <script>
@@ -64,6 +70,8 @@ window.label=function(){
   langBtn.title=en?'Choose a language':'选择语言';
   themeBtn.title=dark?(en?'Switch to light mode':'切换到浅色'):(en?'Switch to dark mode':'切换到深色');
   langBtn.setAttribute('aria-label',langBtn.title);themeBtn.setAttribute('aria-label',themeBtn.title);
+  document.getElementById('side-btn').setAttribute('aria-label',en?'Menu':'菜单');
+  var tip=en?'Search this site':'搜索本站',box=document.getElementById('find-in');box.placeholder=tip;box.setAttribute('aria-label',tip);document.getElementById('find-open').setAttribute('aria-label',tip);document.getElementById('find-x').setAttribute('aria-label',en?'Close search':'关闭搜索');
 };
 label();
 /* 换语言、换深浅色时，整页从旧画面淡到新画面；不支持的浏览器或要求减少动画的访客直接切换 */
@@ -85,6 +93,23 @@ langBtn.onclick=openAsk;
 document.getElementById('ask-x').onclick=function(){ask.close()};
 ask.onclick=function(e){var b=e.target.closest('[data-lang]');if(b)smooth(function(){remember(b.dataset.lang);ask.close()});else if(e.target===ask)ask.close()};
 ask.onclose=function(){remember(root.lang)};
+/* 侧边菜单（手机和平板）：点左上角按钮滑出；点旁边、按 Esc 或用手机的返回手势收起 */
+var side=document.getElementById('side'),sideBtn=document.getElementById('side-btn'),shade=document.getElementById('side-shade'),narrow=matchMedia('(max-width:991px)'),inHistory=false;
+function sideOpen(on,keep){
+  if(on===root.classList.contains('side-on'))return;
+  root.classList.toggle('side-on',on);sideBtn.classList.toggle('pf-m-collapse',on);sideBtn.setAttribute('aria-expanded',String(on));
+  if(on){dockOpen(false);history.pushState({side:1},'');inHistory=true}
+  else if(inHistory){inHistory=false;if(!keep)history.back()}
+}
+sideBtn.onclick=function(){sideOpen(!root.classList.contains('side-on'))};
+shade.onclick=function(){sideOpen(false)};
+addEventListener('popstate',function(){sideOpen(false,true)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&root.classList.contains('side-on')){sideOpen(false);sideBtn.focus()}});
+narrow.addEventListener&&narrow.addEventListener('change',function(e){if(!e.matches)sideOpen(false)});
+side.onclick=function(e){
+  var a=e.target.closest('a');if(!a)return;
+  if(a.hash){e.preventDefault();sideOpen(false,true);history.replaceState(null,'',a.hash);document.querySelector(a.hash).scrollIntoView()}else sideOpen(false);
+};
 /* 右下角药丸：点开菜单，选电话或邮件；点别处或按 Esc 收起 */
 var dock=document.getElementById('dock'),dockBtn=document.getElementById('dock-btn'),dockMenu=document.getElementById('dock-menu');
 function dockOpen(on){dockMenu.hidden=!on;dockBtn.setAttribute('aria-expanded',String(on))}
@@ -92,15 +117,97 @@ dockBtn.onclick=function(){dockOpen(dockMenu.hidden)};
 dockMenu.onclick=function(e){if(e.target.closest('a'))dockOpen(false)};
 document.addEventListener('click',function(e){if(!dock.contains(e.target))dockOpen(false)});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!dockMenu.hidden){dockOpen(false);dockBtn.focus()}});
+/* 回到顶部：页面够长并且往下滚了一段才出现；手机上停在“联系”药丸左边，它收起时移到角落 */
+var toTop=document.getElementById('totop'),queued=false;
+function topSync(){
+  queued=false;
+  toTop.classList.toggle('away',scrollY<600||root.scrollHeight<innerHeight*2);
+  toTop.style.setProperty('--beside',dock.offsetWidth&&!dock.classList.contains('away')?-(dock.offsetWidth+8)+'px':'0px');
+}
+addEventListener('scroll',function(){if(!queued){queued=true;requestAnimationFrame(topSync)}},{passive:true});
+addEventListener('resize',topSync);
+document.querySelectorAll('a[href="#top"]').forEach(function(a){a.onclick=function(e){e.preventDefault();history.replaceState(history.state,'',location.pathname+location.search);scrollTo(0,0)}});
+/* 搜索：只在本页里找，中英文都能搜，输入的内容不会发到别处 */
+var find=document.getElementById('find'),findBox=document.getElementById('find-box'),findIn=document.getElementById('find-in'),findOpen=document.getElementById('find-open'),findOut=document.getElementById('find-out'),findList=document.getElementById('find-list'),index=null,hits=[],active=-1;
+function words(el,l){
+  if(!el)return '';
+  var c=el.cloneNode(true);c.querySelectorAll('mark,svg,[lang]:not([lang="'+l+'"])').forEach(function(x){x.remove()});
+  return c.textContent.replace(/\s+/g,' ').trim();
+}
+function buildIndex(){
+  index=[];
+  document.querySelectorAll('main section[id]').forEach(function(s){
+    function add(at,title,text){
+      var one={at:at};['zh-CN','en'].forEach(function(l){one[l]={title:words(title,l),text:words(text,l),page:words(s.querySelector('h2'),l)}});
+      one.all=['zh-CN','en'].map(function(l){return one[l].title+' '+one[l].text}).join(' ').toLowerCase();one.all+=' '+one.all.replace(/\s/g,'');
+      index.push(one);
+    }
+    add(s,s.querySelector('h2'),s.querySelector('h2+p'));
+    s.querySelectorAll('.case').forEach(function(x){add(x,x.querySelector('h3'),x.querySelector('h3+p'))});
+    s.querySelectorAll('tr').forEach(function(x){add(x,x.cells[0],x.cells[1])});
+    s.querySelectorAll('ol>li').forEach(function(x){add(x,x.querySelector('[class$=step-title]'),x.querySelector('[class$=step-description]'))});
+    s.querySelectorAll('dl>div').forEach(function(x){add(x,x.querySelector('dt'),x.querySelector('dd'))});
+  });
+}
+function marked(cls,text,keys){
+  var el=document.createElement('span'),low=text.toLowerCase(),i=0;el.className=cls;
+  while(i<text.length){
+    var at=-1,len=0;keys.forEach(function(k){var p=low.indexOf(k,i);if(p>=0&&(at<0||p<at)){at=p;len=k.length}});
+    if(at<0)break;
+    el.append(text.slice(i,at));var k=document.createElement('b');k.textContent=text.slice(at,at+len);el.append(k);i=at+len;
+  }
+  el.append(text.slice(i));return el;
+}
+function pick(n){
+  active=n;hits.forEach(function(h,i){h.row.classList.toggle('on',i===n);h.row.setAttribute('aria-selected',String(i===n))});
+  if(n>=0){findIn.setAttribute('aria-activedescendant','hit-'+n);hits[n].row.scrollIntoView({block:'nearest'})}else findIn.removeAttribute('aria-activedescendant');
+}
+function search(){
+  var q=findIn.value.trim().toLowerCase(),keys=q.split(/\s+/).filter(Boolean),l=root.lang==='en'?'en':'zh-CN';
+  findList.textContent='';hits=[];active=-1;findIn.removeAttribute('aria-activedescendant');
+  if(q){
+    if(!index)buildIndex();
+    var tight=q.replace(/\s/g,'');
+    var got=index.filter(function(x){return keys.every(function(k){return x.all.indexOf(k)>=0})||x.all.indexOf(tight)>=0});
+    var none=!got.length;if(none)got=index.filter(function(x){return x.at.id==='contact'});
+    if(none){var no=document.createElement('li');no.className='no-hit';no.setAttribute('role','presentation');no.textContent=l==='en'?'No match. You can ask us directly:':'没有找到，可以直接问我们：';findList.append(no)}
+    got.slice(0,8).forEach(function(x,i){
+      var li=document.createElement('li'),a=document.createElement('button'),main=document.createElement('span'),d=x[l];
+      li.className='pf-v6-c-menu__list-item';li.setAttribute('role','none');a.type='button';a.className='pf-v6-c-menu__item';a.id='hit-'+i;a.tabIndex=-1;a.setAttribute('role','option');main.className='pf-v6-c-menu__item-main';
+      var box=document.createElement('span');box.className='pf-v6-c-menu__item-text';box.append(marked('hit-t',d.title,keys));
+      var sub=[d.page!==d.title?d.page:'',d.text].filter(Boolean).join(' · ');if(sub)box.append(marked('hit-s',sub,keys));
+      main.append(box);a.append(main);li.append(a);findList.append(li);a.onclick=function(){go(x.at)};hits.push({row:a,at:x.at});
+    });
+  }
+  findOut.hidden=!q;findIn.setAttribute('aria-expanded',String(!!q));
+}
+function findShow(on,back){
+  findBox.classList.toggle('pf-m-expanded',on);findOpen.setAttribute('aria-expanded',String(on));
+  if(on){sideOpen(false);dockOpen(false);findIn.focus()}else{findIn.value='';search();findIn.blur();if(back)setTimeout(function(){findOpen.focus({preventScroll:true})},260)}
+}
+function go(el){
+  findShow(false);el.scrollIntoView({block:el.matches('section')?'start':'center'});
+  el.classList.remove('found');void el.offsetWidth;el.classList.add('found');
+}
+findOpen.onclick=function(){findShow(true)};
+document.getElementById('find-x').onclick=function(){findShow(false,true)};
+findIn.oninput=search;
+findIn.onkeydown=function(e){
+  if(e.isComposing)return;
+  if(e.key==='Escape'){e.stopPropagation();findShow(false,true)}
+  else if((e.key==='ArrowDown'||e.key==='ArrowUp')&&hits.length){e.preventDefault();pick((active+(e.key==='ArrowDown'?1:active<0?0:-1)+hits.length)%hits.length)}
+  else if(e.key==='Enter'&&hits.length)go(hits[Math.max(active,0)].at);
+};
+document.addEventListener('click',function(e){if(!find.contains(e.target)&&findBox.classList.contains('pf-m-expanded'))findShow(false)});
 /* 导航：滚到哪一段，下划线就移到哪一项 */
 if('IntersectionObserver' in window){
-  var links=[].slice.call(document.querySelectorAll('.menu a')),seen=new IntersectionObserver(function(list){
+  var links=[].slice.call(document.querySelectorAll('.menu a,#side a[href^="#"]')),seen=new IntersectionObserver(function(list){
     list.forEach(function(x){links.forEach(function(a){if(a.hash==='#'+x.target.id){a.classList.toggle('pf-m-current',x.isIntersecting);x.isIntersecting?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')}})});
   },{rootMargin:'-45% 0px -54% 0px'});
   /* 右下角药丸：首屏和联系栏里已经有按钮，看到它们时先收起 */
   var near=new Set(),watch=new IntersectionObserver(function(list){
     list.forEach(function(x){x.isIntersecting?near.add(x.target):near.delete(x.target)});
-    if(near.size)dockOpen(false);dock.classList.toggle('away',near.size>0);
+    if(near.size)dockOpen(false);dock.classList.toggle('away',near.size>0);topSync();
   });
   document.querySelectorAll('.hero .acts,#contact .acts').forEach(function(x){watch.observe(x)});
   links.forEach(function(a){seen.observe(document.querySelector(a.hash))});
