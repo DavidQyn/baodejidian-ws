@@ -102,7 +102,7 @@
   }
   /* 点按钮或菜单跳转时，不重放一遍拆开合上：先把动画停在当前画面，
      回顶部就直接平稳地收回到首屏的样子；中途自己滚动则接回正常进度 */
-  var calm=null,held=0,slip=0,H=spring(4.5),calmEnd=0,seen=0;
+  var calm=null,held=0,slip=0,H=spring(4),calmEnd=0,seen=0;
   window.calmJump=function(home){if(still)return;held=nowP();calm=home?'home':'away';seen=scrollY;slip=0;calmEnd=performance.now()+4000;ask()};
   function rawP(){return Math.max(0,Math.min(1,(Y.x*1000-lift-tuck)/track))}
   function nowP(){return calm?held:Math.max(0,Math.min(1,rawP()+slip))}
@@ -115,7 +115,7 @@
   function step(now){
     var dt=Math.min(.04,last?(now-last)/1000:.016),busy;last=now;
     if(stale){stale=false;size();size();collect()}
-    if(still){S.x=want;Y.x=scrollY/1000}else{busy=S.move(want,dt);busy=Y.move(scrollY/1000,dt)||busy;busy=coast(dt)||busy;busy=Z.move(0,dt)||busy}
+    if(still){S.x=want;Y.x=scrollY/1000}else{busy=S.move(want,dt);busy=Y.move(scrollY/1000,dt)||busy;busy=coast(dt)||busy}
     var y=Y.x*1000;
     if(scrollY>120&&calm!=='home')away=true;else if(away&&(scrollY<40||calm==='home')){away=false;if(!drag.on)center();if(want){want=0;btn.setAttribute('aria-pressed','false')}}
     if(centering){if(drag.on)centering=false;else{var ca=A.move(0,dt),cb=B.move(0,dt);drag.a=A.x;drag.b=B.x;centering=ca||cb;busy=true}}
@@ -127,10 +127,9 @@
     var p=still?0:nowP(),h=ease(H.x);
     if(y<hero.offsetHeight){
       if(p>.6&&want){want=0;btn.setAttribute('aria-pressed','false')}
-      var shut=1-part(p,.72,.9),gs=[part(p,.1,.32),part(p,.3,.48),part(p,.48,.64)].map(function(v){return v*shut}),turned=part(p,0,.36)*.42+part(p,.3,.75)*.5+part(p,.66,1)*.34,near=part(p,0,.26);
-      gs=gs.map(function(v,i){return Math.max(v*(1-h),S.x*mold[i])});
-      pose={gs:gs,turn:turned*(1-h),big:Math.max(near*(1-h),Z.x*zFrom)};
-      render(pose.gs,pose.turn,pose.big);
+      var shut=1-part(p,.72,.9),gs=[part(p,.1,.32),part(p,.3,.48),part(p,.48,.64)].map(function(v){return Math.max(v*shut,S.x)});
+      gs=gs.map(function(v){return v*(1-h)});
+      render(gs,(part(p,0,.36)*.42+part(p,.3,.75)*.5+part(p,.66,1)*.34)*(1-h),part(p,0,.26)*(1-h));
       if(!still){
         var out=part(p,0,.13)*(1-part(h,.35,1)),cut=1-part(h,0,.4);
         if(!narrow.matches)show(intro,1-out,-out*70);else if(wasOut!==true)show(intro,1,0);
@@ -142,20 +141,9 @@
       }
     }
     if(!still)flow(y);
-    if(busy)next();else{running=false;last=0}
+    if(busy)requestAnimationFrame(step);else{running=false;last=0}
   }
-  var Z=spring(5),zFrom=0,mold=[1,1,1],pose=null,tick=0;
-  function next(){tick=requestAnimationFrame(step)}
-  function ask(){if(!running){running=true;next()}}
-  /* 变形回首屏：滚动位置已经跳到顶部，模型从当前（或拆开）的样子重新装好、转回默认角度 */
-  window.morphHome=function(seenModel){
-    var from=seenModel&&pose||{gs:[.9,.75,.75],turn:.7,big:0};
-    mold=from.gs;S.x=1;S.v=0;want=0;btn.setAttribute('aria-pressed','false');
-    zFrom=from.big;Z.x=1;Z.v=0;
-    drag.va=drag.vb=0;drag.a=(seenModel?drag.a:0)+from.turn;if(!seenModel)drag.b=.12;center();
-    Y.x=Y.v=0;H.x=H.v=0;calm=null;slip=0;away=false;seen=0;
-    cancelAnimationFrame(tick);running=true;last=0;step(performance.now());
-  };
+  function ask(){if(!running){running=true;requestAnimationFrame(step)}}
   function resize(){stale=true;ask()}
   addEventListener('resize',resize);addEventListener('scroll',ask,{passive:true});
   /* 切换语言、字体加载完，高度会变，重新量一次 */
@@ -181,6 +169,6 @@
     var m={ArrowLeft:[-.2,0],ArrowRight:[.2,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]}[e.key];
     if(m){e.preventDefault();drag.a+=m[0];drag.b+=m[1];keep();ask()}
   });
-  btn.onclick=function(){if(S.x<.02)mold=[1,1,1];want=want?0:1;btn.setAttribute('aria-pressed',String(!!want));ask()};
+  btn.onclick=function(){want=want?0:1;btn.setAttribute('aria-pressed',String(!!want));ask()};
   resize();
 })();
