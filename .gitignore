@@ -4,3 +4,4 @@ dist-split/
 .gen/
 _shots/
 __pycache__/
+preview/

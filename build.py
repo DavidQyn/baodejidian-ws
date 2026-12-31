@@ -1,8 +1,9 @@
 """生成网站。用法：
   python3 build.py            中英文同一页（现在的做法）-> dist/
   python3 build.py --split    中文 / 和英文 /en/ 各有网址  -> dist-split/
-  python3 build.py --preview  另外生成单文件预览 -> dist/preview.html"""
-import base64,hashlib,json,os,shutil,subprocess,sys,tomllib
+  python3 build.py --preview  另外生成单文件预览 -> preview/preview.html（不发布）
+  python3 build.py --fonts    按样式里的 unicode-range 重新裁剪字体 -> src/static/fonts/（需要 fonttools 和 brotli，平时不用运行）"""
+import base64,hashlib,json,mimetypes,os,re,shutil,subprocess,sys,tomllib
 from pathlib import Path
 from jinja2 import Environment,FileSystemLoader,StrictUndefined
 from markupsafe import Markup,escape
@@ -49,6 +50,60 @@ class Page:
     def wechat(s):
         n=escape(s.co['wechat']['value']);return Markup(f'<button class="wx" type="button" data-copy="{n}"><span>{n}</span> <span class="wx-do" aria-live="polite">{s.t("action.copy")}</span></button>')
 
+def font_chars():
+    """英文字体包含哪些字符，以 10-base.css 里的 unicode-range 为准"""
+    sets=set(re.findall(r'unicode-range:([^;}]+)',(SRC/'css/10-base.css').read_text('utf8')))
+    if len(sets)!=1:raise SystemExit('10-base.css 里几处 unicode-range 不一样')
+    return {c for a,b in re.findall(r'U\+(\w+)(?:-(\w+))?',sets.pop()) for c in range(int(a,16),int(b or a,16)+1)}
+
+def check_chars(pages):
+    """网页上的字符，要么在英文字体里，要么是中文（用系统字体）；箭头故意用系统字体。其他的提醒一下"""
+    have=font_chars();odd={}
+    for name,html in pages:
+        for ch in re.sub(r'<(script|style)\b.*?</\1>','',html,flags=re.S):
+            c=ord(ch)
+            if c in have or c in(9,10,13) or 0x2190<=c<=0x21FF or 0x2E80<=c<=0x9FFF or 0xFF00<=c<=0xFFEF or c>=0x20000:continue
+            odd.setdefault(ch,name)
+    for ch,name in odd.items():print(f'提醒：{name} 里的“{ch}”(U+{ord(ch):04X}) 不在英文字体里，会用系统字体显示；要加就改 10-base.css 的 unicode-range 再运行 build.py --fonts',file=sys.stderr)
+
+def make_fonts():
+    from fontTools import subset
+    from fontTools.ttLib import TTFont
+    from fontTools.varLib import instancer
+    for part,top in('Text',700),('Display',900):  # 只去掉细体；粗的一端不动，否则轮廓要重新取整，和原字体差一点点
+        f=instancer.instantiateVariableFont(TTFont(ROOT/f'node_modules/@patternfly/patternfly/assets/fonts/RedHat{part}/RedHat{part}VF.woff2'),{'wght':(400,top)})
+        lack=font_chars()-set(f.getBestCmap())
+        if lack:raise SystemExit('原字体也没有：'+' '.join(f'U+{c:04X}' for c in sorted(lack)))
+        o=subset.Options();o.layout_features=['kern','liga','calt','ccmp','locl','mark','mkmk'];o.name_IDs=[0,1,2,3,4,5,6,13,14]
+        s=subset.Subsetter(o);s.populate(unicodes=font_chars());s.subset(f)
+        for r in f['name'].names:  # OFL：改过的字体不能用原名
+            if r.nameID in(1,3,4,6):r.string=f'BD{part}' if r.nameID in(1,6) else f'BD{part} subset'
+        f.flavor='woff2';f.save(SRC/f'static/fonts/bd-{part.lower()}.woff2')
+
+SKIP=re.compile(r'(<(script|style|pre|textarea)\b.*?</\2>|<!--.*?-->|<(?:"[^"]*"|\'[^\']*\'|[^>"\'])*>)',re.S)
+def shrink(html):
+    """压缩空白：连续空白合成一个，有换行就留换行，显示完全不变；<head> 里标签之间的空白和注释去掉"""
+    out=[];head=True;parts=SKIP.split(html)  # 每三项：文字、标签（或整段脚本样式）、第二个括号
+    for i in range(0,len(parts),3):
+        text=parts[i];tag=parts[i+1] if i+1<len(parts) else ''
+        out.append('' if head and not text.strip() else re.sub(r'[ \t\r\n]+',lambda m:'\n' if '\n' in m[0] else ' ',text))
+        if tag.startswith('<body'):head=False
+        if not tag.startswith('<!--'):out.append(tag)
+    return ''.join(out)
+
+def stage_last(html):
+    """模型脚本不挡首屏：低优先级提前下载，等网页读完再运行；下载失败就用没有动画的静态版"""
+    m=re.search(r'<script src="([^"]*stage\.js[^"]*)"[^>]*></script>',html)
+    if not m:return html
+    html=html.replace(m[0],f'<script src="{m[1]}" defer onerror="window.pageSafe&&pageSafe()"></script>')
+    return html.replace('<!--CSS-->',f'<link rel="preload" as="script" fetchpriority="low" href="{m[1]}">\n<!--CSS-->')
+
+def finish(html,up):
+    """样式里的图片、字体改成相对本页的网址；所有引用加版本号＝内容指纹，内容不变网址不变"""
+    tag=lambda f:'?v='+hashlib.sha1((OUT/f).read_bytes()).hexdigest()[:8]
+    html=re.sub(r'<style>.*?</style>',lambda s:re.sub(r'url\(["\']?(?!data:|https?:|#)([^)"\'?]+)["\']?\)',lambda m:f'url({up}{m[1]}{tag(m[1])})',s[0]),html,flags=re.S)
+    return shrink(re.sub(r'@@(.+?)@@',lambda m:tag(m[1]),html))
+
 def main():
     shutil.rmtree(OUT,ignore_errors=True);OUT.mkdir();GEN.mkdir(exist_ok=True)
     text=load_text();co=toml('data/company.toml');site=toml('site.toml')
@@ -65,21 +120,21 @@ def main():
                 {k:getattr(P,k) for k in('t','fact','icon','email','tel','mailto','phone','mail','mail_address','wechat')},
                 html_lang='en' if lang=='en' else 'zh-CN',title=p['title'][l],description=p['description'][l],alternates=alt,assets=up,
                 home='' if name=='home' else ('../'*p['path'].count('/')),other='' if not SPLIT else up+('' if lang=='en' else 'en/')+p['path'],asset=lambda f:f'{up}{f}@@{f}@@',head_js=Markup(head))
-            f=OUT/path/'index.html';f.parent.mkdir(parents=True,exist_ok=True);f.write_text(html,'utf8');made.append(f)
-    subprocess.run(['node','assets.mjs','css',str(OUT)],cwd=ROOT,check=True)
-    for f in('ui.js','stage.js','site.css','patternfly.css'):  # 版本号＝内容指纹，内容不变网址不变
-        tag='?v='+hashlib.sha1((OUT/f).read_bytes()).hexdigest()[:8]
-        for h in made:h.write_text(h.read_text('utf8').replace(f'@@{f}@@',tag),'utf8')
+            f=OUT/path/'index.html';f.parent.mkdir(parents=True,exist_ok=True);f.write_text(stage_last(html),'utf8');made.append((f,up))
+    subprocess.run(['node','assets.mjs','css',str(OUT)],cwd=ROOT,check=True);(OUT/'.nojekyll').touch()
+    for f,up in made:f.write_text(finish(f.read_text('utf8'),up),'utf8')
+    check_chars([(str(f.relative_to(OUT)),f.read_text('utf8')) for f,up in made])
     if '--preview' in sys.argv:preview()
 
 def preview():
-    """把首页的样式、脚本、字体都塞进一个文件，可以在 srcdoc 小窗里打开"""
-    import re
-    css=''.join((OUT/f).read_text('utf8') for f in('patternfly.css','site.css'))
-    for n in('RedHatTextVF','RedHatDisplayVF'):css=css.replace(f'fonts/{n}.woff2','data:font/woff2;base64,'+base64.b64encode((OUT/f'fonts/{n}.woff2').read_bytes()).decode())
+    """把首页的脚本、字体、图片都塞进一个文件，可以在 srcdoc 小窗里打开。放在 preview/，不随网站发布"""
+    data=lambda m:f'url(data:{mimetypes.guess_type(m[1])[0] or "font/woff2"};base64,{base64.b64encode((OUT/m[1]).read_bytes()).decode()})'
     h=(OUT/'index.html').read_text('utf8')
-    h=re.sub(r'<link rel="stylesheet" href="patternfly[^>]*>\n<link rel="stylesheet" href="site[^>]*>',lambda m:f'<style>{css}</style>',h)
-    h=re.sub(r'<script src="(\w+\.js)[^>]*></script>',lambda m:'<script>'+(OUT/m[1]).read_text('utf8').replace('</script','<\\/script')+'</script>',h)
-    h=re.sub(r'<link rel="icon"[^>]*>\n','',h);assert 'src="' not in h and '<link' not in h
-    (OUT/'preview.html').write_text(h,'utf8')
-main()
+    h=re.sub(r'<script src="([\w.]+\.js)[^>]*></script>',lambda m:'<script>'+(OUT/m[1]).read_text('utf8').replace('</script','<\\/script')+'</script>',h)
+    h=re.sub(r'<style>.*?</style>',lambda s:re.sub(r'url\((?!data:|#)([^)?]+)[^)]*\)',data,s[0]),h,flags=re.S)
+    h=re.sub(r'<link rel="(?:icon|preload)"[^>]*>','',h)
+    for bad in(' src="','<link','?v='):
+        if bad in h:raise SystemExit(f'预览里还有外部文件：{h[h.index(bad)-60:h.index(bad)+80]}')
+    (ROOT/'preview').mkdir(exist_ok=True);(ROOT/'preview/preview.html').write_text(h,'utf8')
+if '--fonts' in sys.argv:make_fonts()
+else:main()
