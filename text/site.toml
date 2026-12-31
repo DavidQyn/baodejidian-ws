@@ -36,6 +36,9 @@ see_scope = { zh = "查看接单范围", en = "See capabilities" }
 
 [quote]
 button = { zh = "报价", en = "Quote" }
+title = { zh = "报价", en = "Quote" }
+loading = { zh = "正在打开报价工具", en = "Opening the quote tool" }
+direct = { zh = "太久没打开？点这里直接打开", en = "Taking too long? Open it directly" }
 
 [foot]
 pages = { zh = "页面", en = "Pages" }
