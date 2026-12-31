@@ -11,8 +11,20 @@
   [-66,-33,0,33,66].forEach(function(x,i){add(x-2.5,-W/2+9,2,x+2.5,W/2-9,12,0,0,24+4*Math.abs(i-2),{holes:4,g:1})});
   [-78,-39,0,39,78].forEach(function(x){[-1,1].forEach(function(s){
     add(x-7,s>0?W/2:-W/2-9,3,x+7,s>0?W/2+9:-W/2,8,0,s*58,0,{lug:1})})});
-  /* 用显卡逐像素算金属：摄影棚式的环境反射（顶上和两侧的柔光灯箱、地面反光）、一盏点光源、拉丝纹和倒圆的棱边。
-     灯不动、模型转，所以转动时反光会在表面上滑过。显卡不支持时返回空，改用下面的平面画法 */
+  /* WebGL 2 + PBR 材质（金属度 / 粗糙度流程），反射全部来自环境贴图：
+     1. 开始时在显卡里画一张高亮度的摄影棚环境贴图（立方体贴图，浅色、深色各一张）
+     2. 按 GGX 分布把它预先模糊成一级一级，越粗糙的表面取越模糊的一级
+     3. 每个像素按金属度、粗糙度取反射，再加一盏同样按 GGX 计算的点光源
+     灯不动、模型转，所以反光会在表面上滑过。显卡不支持时返回空，改用平面画法 */
+  /* 材质表：底色（线性）、金属度、粗糙度、拉丝强度（0 没有，1 最强） */
+  var MATERIAL={
+    rail:  {color:[.905,.913,.922],metal:1,rough:.27,brush:.75}, /* 边框：拉丝铝型材 */
+    member:{color:[.925,.930,.936],metal:1,rough:.21,brush:.55}, /* 横梁：更细的拉丝铝 */
+    plate: {color:[.640,.655,.685],metal:1,rough:.38,brush:.35}, /* 底板：轧制铝板 */
+    lug:   {color:[.930,.932,.935],metal:1,rough:.17,brush:.15}, /* 安装耳：机加工面 */
+    cut:   {color:[.940,.942,.945],metal:1,rough:.13,brush:0},   /* 沉孔的倒角 */
+    bore:  {color:[.018,.019,.021],metal:0,rough:.70,brush:0}    /* 孔的内部 */
+  },KINDS=['rail','member','plate','lug','cut','bore'];
   function metal(cv,parts){
     var gl=cv.getContext('webgl2',{alpha:true,antialias:true,failIfMajorPerformanceCaveat:!window.softGL});if(!gl)return null;
     /* 没有真正的显卡、靠处理器模拟时会很卡，也改用平面画法 */
@@ -24,9 +36,9 @@
       var b=q.b,g=q.g||0,c=[(b[0]+b[3])/2,(b[1]+b[4])/2,(b[2]+b[5])/2],h=[(b[3]-b[0])/2,(b[4]-b[1])/2,(b[5]-b[2])/2];
       for(var x=0;x<3;x++)[-1,1].forEach(function(s){
         var u=(x+1)%3,v=(x+2)%3,n=[0,0,0];n[x]=s;
-        [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]].forEach(function(e){var p=c.slice();p[x]+=s*h[x];p[u]+=e[0]*h[u];p[v]+=e[1]*h[v];vert(p,n,c,h,q.d,[g,q.ribs?1:0])});
+        [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]].forEach(function(e){var p=c.slice();p[x]+=s*h[x];p[u]+=e[0]*h[u];p[v]+=e[1]*h[v];vert(p,n,c,h,q.d,[g,q.ribs?2:q.lug?3:g===1?1:0])});
       });
-      function hole(x,y,r){[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]].forEach(function(e){vert([x+e[0]*r,y+e[1]*r,b[5]+.1],[e[0],e[1],1],[x,y,b[5]],[r,r,1],q.d,[g,2])})}
+      function hole(x,y,r){[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]].forEach(function(e){vert([x+e[0]*r,y+e[1]*r,b[5]+.1],[e[0],e[1],1],[x,y,b[5]],[r,r,1],q.d,[g,4])})}
       if(q.lug)hole(c[0],c[1],2.9);
       if(q.holes)for(var j=0;j<q.holes;j++){var t=(j+.5)/q.holes;h[0]>h[1]?hole(mix(b[0],b[3],t),c[1],1.8):hole(c[0],mix(b[1],b[4],t),1.5)}
     });
@@ -42,81 +54,127 @@ void main(){
   float w=1.-v.z/900.;
   gl_Position=vec4((fit.x/view.x*2.-1.)*w+v.x*fit.z*2./view.x,(1.-fit.y/view.y*2.)*w+v.y*fit.z*2./view.y,-v.z/600.*w,w);
 }`;
-    var FS=`#version 300 es
-precision highp float;
+    var HEAD='#version 300 es\nprecision highp float;\nprecision highp samplerCube;\n';
+    /* 铺满一面的三角形，用来画立方体贴图的六个面 */
+    var QUAD=HEAD+`out vec2 uv;void main(){uv=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(uv,0.,1.);}`;
+    var FACE=`in vec2 uv;out vec4 frag;uniform int face;
+vec3 dir(){vec2 p=uv;return normalize(face==0?vec3(1.,-p.y,-p.x):face==1?vec3(-1.,-p.y,p.x):face==2?vec3(p.x,1.,p.y):face==3?vec3(p.x,-1.,-p.y):face==4?vec3(p.x,-p.y,1.):vec3(-p.x,-p.y,-1.));}
+`;
+    /* 摄影棚：深色背景、头顶大灯箱、两侧灯条、背后轮廓光、地面反光板。亮度可以远超过 1 */
+    var STUDIO=HEAD+FACE+`uniform float day;
+vec2 at;float box(vec3 r,vec3 n,vec3 u,vec2 s,float k){n=normalize(n);u=normalize(u-n*dot(u,n));vec3 v=cross(n,u);float d=dot(r,n);at=vec2(0.);
+  if(d<=.02)return 0.;vec2 p=vec2(dot(r,u),dot(r,v))/d;at=p/s;vec2 m=1.-smoothstep(s-k,s+k,abs(p));return m.x*m.y;}
+void main(){
+  vec3 r=dir();float h=r.y;
+  vec3 c=mix(mix(vec3(.030,.032,.037),vec3(.060,.062,.068),day),mix(vec3(.060,.065,.078),vec3(.150,.156,.170),day),smoothstep(-.35,.65,h));
+  float m=box(r,vec3(-.40,.88,-.24),vec3(1,0,.35),vec2(.52,.34),.035);
+  c+=vec3(1.,.985,.96)*m*1.25*(1.12-.80*smoothstep(.05,1.15,length(at-vec2(-.35,.1))));
+  m=box(r,vec3(.55,.80,-.16),vec3(.2,0,1),vec2(.085,.80),.02);c+=vec3(.90,.95,1.)*m*3.0;
+  m=box(r,vec3(.95,.02,.30),vec3(0,1,0),vec2(.95,.17),.03);c+=vec3(.86,.92,1.)*m*1.9*(.75-.25*at.x);
+  m=box(r,vec3(-.95,-.05,.25),vec3(0,1,0),vec2(.80,.24),.04);c+=vec3(1.,.97,.93)*m*1.05*(.8-.25*at.x);
+  m=box(r,vec3(.05,.42,-.92),vec3(1,0,0),vec2(1.1,.07),.02);c+=vec3(.95,.97,1.)*m*1.6;
+  m=box(r,vec3(-.10,-.80,.62),vec3(1,0,.25),vec2(.30,.44),.16);c+=vec3(1.)*m*.46*(1.1-.5*length(at));
+  frag=vec4(ENC(c),1.);
+}`;
+    /* 按粗糙度预先模糊：GGX 重要性采样，取样点按概率选原图的模糊级，避免噪点 */
+    var BLUR=HEAD+FACE+`uniform samplerCube env;uniform float rough;
+void main(){
+  vec3 n=dir(),up=abs(n.y)<.99?vec3(0,1,0):vec3(1,0,0),t=normalize(cross(up,n)),b=cross(n,t),sum=vec3(0.);
+  float a=max(rough*rough,.002),a2=a*a,w=0.;
+  for(int i=0;i<48;i++){
+    float u=(float(i)+.5)/48.,f=fract(float(i)*.61803399)*6.2831853;
+    float ct=sqrt((1.-u)/(1.+(a2-1.)*u)),st=sqrt(max(0.,1.-ct*ct));
+    vec3 h=t*(cos(f)*st)+b*(sin(f)*st)+n*ct,l=2.*ct*h-n;float nl=dot(n,l);
+    if(nl>0.){float q=ct*ct*(a2-1.)+1.,pdf=a2/(3.14159*q*q)*.25,lod=max(0.,.5*log2(6.*SIZE*SIZE/(48.*12.566*pdf))+.8);
+      sum+=DEC(textureLod(env,l,lod).rgb)*nl;w+=nl;}
+  }
+  frag=vec4(ENC(sum/w),1.);
+}`;
+    var FS=HEAD+`
 in vec3 vP,vL,vH,vN,vW;flat in float vK;out vec4 frag;
-uniform vec4 rot;uniform vec3 open;uniform float day;
+uniform vec4 rot;uniform vec3 open;uniform float day,levels;uniform samplerCube env;uniform vec4 mat[6];uniform float brush[6];
 vec3 turn(vec3 p){float a=p.x*rot.x-p.y*rot.y,b=p.x*rot.y+p.y*rot.x;return vec3(a,b*rot.w+p.z*rot.z,p.z*rot.w-b*rot.z);}
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
-/* 柔光灯箱：方向 n，横竖轴 u v，半宽 s，粗糙度越大边缘越虚 */
-float box(vec3 r,vec3 n,vec3 u,vec2 s,float k){n=normalize(n);u=normalize(u-n*dot(u,n));vec3 v=cross(n,u);float d=dot(r,n);
-  if(d<=.02)return 0.;vec2 p=abs(vec2(dot(r,u),dot(r,v))/d);vec2 m=1.-smoothstep(s-k,s+k,p);return m.x*m.y;}
-vec3 studio(vec3 r,float k){
-  float h=r.y;
-  vec3 c=mix(mix(vec3(.050,.053,.060),vec3(.085,.088,.096),day),mix(vec3(.085,.092,.108),vec3(.17,.178,.195),day),smoothstep(-.5-k,.5+k,h));
-  c+=vec3(1.,.985,.96)*1.45*box(r,vec3(-.42,.86,-.18),vec3(1,0,.35),vec2(.46,.30),.10+k*.55);
-  c+=vec3(.90,.95,1.)*1.05*box(r,vec3(.62,.72,-.10),vec3(.2,0,1),vec2(.13,.75),.06+k*.45);
-  c+=vec3(.86,.92,1.)*.95*box(r,vec3(.95,-.05,.30),vec3(0,1,0),vec2(.85,.20),.08+k*.45);
-  c+=vec3(1.,.97,.93)*.80*box(r,vec3(-.95,-.10,.25),vec3(0,1,0),vec2(.75,.26),.10+k*.45);
-  c+=vec3(1.)*mix(.30,.34,day)*box(r,vec3(.12,-.80,.62),vec3(1,0,.25),vec2(.17,.34),.10+k*.5)*1.7;
-  return c;
-}
+/* 灯箱离模型不是无限远：按所在位置修正反射方向，平面上也会有自然的明暗过渡 */
+vec3 near(vec3 r){float b=dot(vP,r),q=dot(vP,vP)-520.*520.;return vP+r*(-b+sqrt(b*b-q));}
+vec3 look(vec3 r,float rough){return DEC(textureLod(env,near(r),rough*levels).rgb);}
 void main(){
-  vec3 ln,al=vec3(.90,.912,.93);float rough=.30,ao=1.,cover=1.;
-  bool hole=vK>1.5,plate=vK>.5&&vK<1.5;
-  float shut0=1.-max(open.x,open.z),shut1=1.-max(open.y,open.z);
-  if(hole){
+  int id=int(vK+.5);float ao=1.,cover=1.,bore=0.;vec3 ln,grain=vec3(0.);
+  float shut0=1.-max(open.x,open.z),shut1=1.-max(open.y,open.z),streak=0.;
+  if(id==4){
     float d=length(vN.xy),w=fwidth(d);cover=1.-smoothstep(1.-w,1.,d);if(cover<.01)discard;
-    if(d<.70){vec3 e=turn(vec3(vN.xy,0.));float lit=smoothstep(-.1,.7,e.y);vec3 c=mix(vec3(.006),vec3(.10,.105,.115),lit*smoothstep(.25,.7,d));c=pow(c,vec3(.4545));frag=vec4(c*cover,cover);return;}
-    ln=normalize(vec3(-vN.xy*.95,1.));rough=.22;
+    bore=1.-smoothstep(.70-w,.70+w,d);
+    ln=normalize(vec3(-vN.xy*mix(1.,.6,bore),1.));ao=mix(1.,.25+.6*smoothstep(-.2,.7,turn(vec3(vN.xy,0.)).y)*d,bore);
   }else{
     float r=min(1.15,min(vH.x,min(vH.y,vH.z))*.8);
     vec3 q=max(abs(vL)-(vH-r),0.);ln=normalize(q*sign(vL)+vN*.0001);
-    bool lx=vH.x>vH.y;float along=lx?vL.x:vL.y,across=(lx?vL.y:vL.x)+vL.z*.93;
-    float px=fwidth(across),fade=1.-smoothstep(.05,.32,px*.8);
-    if(plate){
-      rough=.40;al=vec3(.70,.715,.74);
+    bool lx=vH.x>vH.y;float along=lx?vL.x:vL.y,across=(lx?vL.y:vL.x)+vL.z*.93,fade=1.-smoothstep(.05,.32,fwidth(across)*.8);
+    if(id==2){
       float t=(vL.y+vH.y)/(2.*vH.y)*14.,g=fract(t)-.5,in1=step(abs(vL.x),vH.x-4.)*step(.5,vN.z);
       ln=normalize(ln+vec3(0.,in1*sign(g)*-.30*(1.-smoothstep(.03,.05+max(.13,fwidth(t)*1.6),.5-abs(g)))*min(1.,.16/max(fwidth(t),.01)),0.));
-    }
-    float br=noise(vec2(across*7.,along*.09))+.5*noise(vec2(across*15.,along*.2))-.75;
-    vec3 side=lx?vec3(0,1,0):vec3(1,0,0);side=abs(vN.z)>.5?side:vec3(0,0,1);
-    ln=normalize(ln+side*br*.055*fade+vec3(sin(vW.y*.05+vW.x*.021),sin(vW.x*.043),0.)*.012);
-    rough+=br*.05*fade;
-    /* 接触处变暗：底板靠近边框和横梁的地方，以及内侧面的根部 */
-    if(plate){
-      float e=min(56.-abs(vW.y),96.-abs(vW.x));ao*=mix(1.,.34+.66*smoothstep(-3.,20.,e),shut0);
-      float m=1e3;for(int i=-2;i<3;i++)m=min(m,abs(vW.x-33.*float(i)));ao*=mix(1.,.42+.58*smoothstep(2.,12.,m),shut1);
-    }else if(abs(vN.z)<.5){
-      bool inner=dot(vN.xy,vW.xy)<0.||vH.x<3.;if(inner)ao*=mix(1.,.38+.62*smoothstep(0.,15.,vW.z),shut0);
-    }
+      float e=min(56.-abs(vW.y),96.-abs(vW.x));ao*=mix(1.,.30+.70*smoothstep(-3.,22.,e),shut0);
+      float m=1e3;for(int i=-2;i<3;i++)m=min(m,abs(vW.x-33.*float(i)));ao*=mix(1.,.36+.64*smoothstep(2.,13.,m),shut1);
+    }else if(abs(vN.z)<.5&&(dot(vN.xy,vW.xy)<0.||id==1))ao*=mix(1.,.34+.66*smoothstep(0.,15.,vW.z),shut0);
+    grain=lx?vec3(1,0,0):vec3(0,1,0);
+    streak=(noise(vec2(across*7.,along*.09))+.5*noise(vec2(across*15.,along*.2))-.75)*fade;
+    vec3 side=abs(vN.z)>.5?(lx?vec3(0,1,0):vec3(1,0,0)):vec3(0,0,1);
+    ln=normalize(ln+side*streak*.045*brush[id]+vec3(sin(vW.y*.05+vW.x*.021),sin(vW.x*.043),0.)*.008);
   }
-  vec3 n=normalize(turn(ln)),v=normalize(vec3(0,0,900)-vP);float nv=max(dot(n,v),.04);
-  vec3 r=reflect(-v,n);
-  vec3 f=al+(1.-al)*pow(1.-nv,5.)*.8;
-  /* 环境反射：清晰的一层加上很虚的一层 */
-  vec3 c=(studio(r,rough)*.78+studio(normalize(mix(r,n,.45)),.9)*.30)*f*ao;
-  /* 点光源：左上方偏后，离得近，所以有明显的亮斑和衰减 */
-  vec3 lp=vec3(-70.,215.,-70.)-vP;float d2=dot(lp,lp);vec3 l=lp/sqrt(d2);
-  vec3 h=normalize(l+v);float nl=max(dot(n,l),0.),nh=max(dot(n,h),0.),a=rough*rough+.02,a2=a*a,dd=nh*nh*(a2-1.)+1.;
-  float k=a*.5,spec=a2/(3.1416*dd*dd)/(4.*(nl*(1.-k)+k)*(nv*(1.-k)+k));
-  float power=pow(170./sqrt(d2),3.)*1.15;
-  c+=f*vec3(1.,.965,.90)*(spec*nl*1.05+nl*.05)*power*mix(1.,ao,.7);
-  c*=mix(.95,.80,day);
+  /* 材质参数 */
+  vec4 M=mix(mat[id],mat[5],bore);vec3 base=M.rgb;float metal=floor(M.a)/100.,rough=clamp(fract(M.a)+streak*.05*brush[id],.06,1.),br=brush[id]*(1.-bore);
+  vec3 n=normalize(turn(ln)),v=normalize(vec3(0,0,900)-vP);float nv=clamp(dot(n,v),.03,1.);
+  vec3 f0=mix(vec3(.04),base,metal),albedo=base*(1.-metal);
+  /* 环境反射：贴图按粗糙度取模糊级；拉丝面沿垂直拉丝的方向多取几次，让反光拉长 */
+  vec3 r=reflect(-v,n),c;
+  if(br>.05){vec3 g=normalize(turn(grain)),s=normalize(cross(n,g))*br*rough*1.15;
+    c=look(r,rough)*.34+(look(normalize(r+s*.6),rough)+look(normalize(r-s*.6),rough))*.22+(look(normalize(r+s*1.25),rough)+look(normalize(r-s*1.25),rough))*.11;
+  }else c=look(r,rough);
+  vec4 k=rough*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04);float a4=min(k.x*k.x,exp2(-9.28*nv))*k.x+k.y;vec2 ab=vec2(-1.04,1.04)*a4+k.zw;
+  vec3 fr=f0*ab.x+ab.y;fr*=1.+f0*(1./max(ab.x+ab.y,.2)-1.); /* 补回粗糙金属多次反弹的能量 */
+  float so=clamp(pow(nv+ao,exp2(-16.*rough-1.))-1.+ao,0.,1.);
+  c=c*fr*so+albedo*look(n,1.)*ao;
+  /* 点光源：左上偏后，同一套 GGX，亮斑大小由粗糙度决定 */
+  vec3 lp=vec3(-70.,215.,-70.)-vP;float dist=length(lp);vec3 l=lp/dist,h=normalize(l+v);
+  float nl=max(dot(n,l),0.),nh=max(dot(n,h),0.),vh=max(dot(v,h),0.),a=max(rough*rough,.03),a2=a*a,q=nh*nh*(a2-1.)+1.;
+  float vis=.5/(nl*sqrt(nv*nv*(1.-a2)+a2)+nv*sqrt(nl*nl*(1.-a2)+a2)+1e-4);
+  vec3 fl=f0+(1.-f0)*pow(1.-vh,5.);
+  c+=(fl*a2/(3.14159*q*q)*vis+albedo*(1.-fl)/3.14159)*nl*pow(170./dist,3.)*vec3(1.,.965,.90)*LAMP*mix(1.,ao,.7);
+  c*=mix(.98,.74,day);
   c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);
-  c=pow(clamp(c,0.,1.),vec3(.4545));
-  c+=(hash(gl_FragCoord.xy)-.5)/255.;
+  c=pow(clamp(c,0.,1.),vec3(.4545))+(hash(gl_FragCoord.xy)-.5)/255.;
   frag=vec4(c*cover,cover);
 }`;
-    var prog,U={},n=pos.length/3;
+    var prog,U,mesh,flat,maps,n=pos.length/3,SIZE=128,LEVELS=6;
+    function program(vs,fs){
+      var p=gl.createProgram(),ok=[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]].every(function(x){var o=gl.createShader(x[0]);gl.shaderSource(o,x[1]);gl.compileShader(o);gl.attachShader(p,o);if(gl.getShaderParameter(o,gl.COMPILE_STATUS))return true;if(!gl.isContextLost())console.warn(gl.getShaderInfoLog(o));return false});
+      gl.linkProgram(p);return ok&&gl.getProgramParameter(p,gl.LINK_STATUS)?p:null;
+    }
+    function names(p,list){var o={};list.forEach(function(u){o[u]=gl.getUniformLocation(p,u)});return o}
     function setup(){
-      prog=gl.createProgram();
-      var ok=[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]].every(function(s){var o=gl.createShader(s[0]);gl.shaderSource(o,s[1]);gl.compileShader(o);gl.attachShader(prog,o);if(gl.getShaderParameter(o,gl.COMPILE_STATUS))return true;console.warn(gl.getShaderInfoLog(o));return false});
-      gl.linkProgram(prog);if(!ok||!gl.getProgramParameter(prog,gl.LINK_STATUS))return false;
-      gl.useProgram(prog);
+      /* 环境贴图用半精度浮点存亮度；不支持时改用 8 位加压缩 */
+      var hdr=!!(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float'));
+      function fill(t){return t.replace(/ENC\(/g,hdr?'(':'sqrt((1./10.)*').replace(/DEC\((textureLod\([^;]*?\)\.rgb)\)/g,hdr?'$1':'(10.*$1*$1)').replace(/SIZE/g,SIZE+'.').replace(/LAMP/g,'1.15')}
+      prog=program(VS,fill(FS));var studio=program(QUAD,fill(STUDIO)),blur=program(QUAD,fill(BLUR));if(!prog||!studio||!blur)return false;
+      function cube(levels){var t=gl.createTexture();gl.bindTexture(gl.TEXTURE_CUBE_MAP,t);gl.texStorage2D(gl.TEXTURE_CUBE_MAP,levels,hdr?gl.RGBA16F:gl.RGBA8,SIZE,SIZE);
+        gl.texParameteri(gl.TEXTURE_CUBE_MAP,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_CUBE_MAP,gl.TEXTURE_MAG_FILTER,gl.LINEAR);return t}
+      flat=gl.createVertexArray();gl.bindVertexArray(flat);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);gl.activeTexture(gl.TEXTURE0);
+      var fb=gl.createFramebuffer(),su=names(studio,['face','day']),bu=names(blur,['face','env','rough']),good=true;
+      gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+      function faces(tex,level,loc){gl.viewport(0,0,SIZE>>level,SIZE>>level);for(var f=0;f<6;f++){gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_CUBE_MAP_POSITIVE_X+f,tex,level);if(!f&&gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)good=false;gl.uniform1i(loc,f);gl.drawArrays(gl.TRIANGLES,0,3)}}
+      maps=[0,1].map(function(day){
+        var raw=cube(8),out=cube(LEVELS);
+        gl.useProgram(studio);gl.uniform1f(su.day,day);faces(raw,0,su.face);
+        gl.bindTexture(gl.TEXTURE_CUBE_MAP,raw);gl.generateMipmap(gl.TEXTURE_CUBE_MAP);
+        gl.useProgram(blur);gl.uniform1i(bu.env,0);for(var l=0;l<LEVELS;l++){gl.uniform1f(bu.rough,l/(LEVELS-1));faces(out,l,bu.face)}
+        gl.deleteTexture(raw);return out;
+      });
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.deleteFramebuffer(fb);if(!good&&!gl.isContextLost())return false;
+      mesh=gl.createVertexArray();gl.bindVertexArray(mesh);gl.useProgram(prog);
       [['pos',pos,3],['nor',nor,3],['cen',cen,3],['hal',hal,3],['dis',dis,3],['kin',kin,2]].forEach(function(a){var i=gl.getAttribLocation(prog,a[0]);if(i<0)return;gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a[1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,a[2],gl.FLOAT,false,0,0)});
-      ['rot','open','fit','view','day'].forEach(function(u){U[u]=gl.getUniformLocation(prog,u)});
+      U=names(prog,['rot','open','fit','view','day','env','levels','mat','brush']);
+      var mat=[],brush=[];KINDS.forEach(function(k){var m=MATERIAL[k];mat.push(m.color[0],m.color[1],m.color[2],Math.round(m.metal*100)+Math.min(.99,m.rough));brush.push(m.brush)});
+      gl.uniform4fv(U.mat,mat);gl.uniform1fv(U.brush,brush);gl.uniform1i(U.env,0);gl.uniform1f(U.levels,LEVELS-1);
       gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(0,0,0,0);return true;
     }
     if(!setup())return false;
@@ -125,7 +183,7 @@ void main(){
     return function(c,s,ct,st,cx,cy,scale,w,h,gs){
       gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       gl.uniform4f(U.rot,c,s,ct,st);gl.uniform3f(U.open,gs[0],gs[1],gs[2]);gl.uniform4f(U.fit,cx,cy,scale,0);gl.uniform2f(U.view,w,h);
-      gl.uniform1f(U.day,document.documentElement.classList.contains('pf-v6-theme-dark')?0:1);gl.drawArrays(gl.TRIANGLES,0,n);
+      var day=document.documentElement.classList.contains('pf-v6-theme-dark')?0:1;gl.uniform1f(U.day,day);gl.bindTexture(gl.TEXTURE_CUBE_MAP,maps[day]);gl.drawArrays(gl.TRIANGLES,0,n);
     };
   }
 
