@@ -1,8 +1,8 @@
-// 分网址版本、子页面、单文件预览。先运行 build.py --preview 和 build.py --split
-import {chrome,serve,wait} from './browser.mjs';import fs from 'node:fs';
-const doc=fs.readFileSync(process.argv[2]||'dist/preview.html','utf8');
+// 分网址版本、子页面、单文件预览。先运行 tools/build.sh 和 tools/build.sh --split
+import {chrome,serve,wait,PORT} from './browser.mjs';import fs from 'node:fs';
+const doc=fs.readFileSync(process.argv[2]||['preview/preview.html','dist/preview.html'].find(f=>fs.existsSync(f)),'utf8');
 const frame=`<meta name=viewport content="width=device-width"><iframe id=f sandbox="allow-scripts allow-same-origin" style="position:fixed;inset:0;width:100%;height:100%;border:0"></iframe><script>f.srcdoc=${JSON.stringify(doc).replace(/</g,'\\u003c')}</script>`;
-const s=await serve('dist-split',9553,{'/frame':frame}),b=await chrome();let bad=0;const U='http://127.0.0.1:9553';
+const s=await serve('dist-split',PORT+3,{'/frame':frame}),b=await chrome();let bad=0;const U='http://127.0.0.1:'+(PORT+3);
 const is=(n,got,want)=>{const ok=JSON.stringify(got)===JSON.stringify(want);if(!ok)bad++;console.log(ok?'  ok  ':'  FAIL',n,JSON.stringify(got),ok?'':'want '+JSON.stringify(want))};
 try{
  await b.size(1280,760);await b.scheme('light');

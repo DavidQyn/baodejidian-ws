@@ -1,0 +1,55 @@
+name: 网站还在不在
+
+# 从 GitHub 的机器（在国外）看网站能不能打开，不代表中国大陆能打开。
+# 打不开只开一个 issue，恢复后自动关掉，中间不再打扰。
+# 时间不准，可能晚或漏一次；仓库 60 天没有动静会自动停用。
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  look:
+    name: 打开看看
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      issues: write # 打不开时开一个 issue，GitHub 会发邮件
+    steps:
+      - name: 打开首页和它引用的文件
+        id: get
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          url=${SITE_URL:-https://$GITHUB_REPOSITORY_OWNER.github.io/${GITHUB_REPOSITORY#*/}/}
+          url=${url%/}/
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          get() { curl -fsSL --retry 2 --retry-delay 10 --retry-all-errors --max-time 20 "$@"; }
+          look() {
+            get -o index.html "$url" && grep -q 'id="contact"' index.html || return 1
+            grep -oE '(href|src)="[A-Za-z0-9_./-]+\.(css|js)(\?[^"]*)?"' index.html | cut -d'"' -f2 | sort -u > files || true
+            while read -r f; do get -o /dev/null "$url$f" || return 1; done < files
+          }
+          # 五分钟后再看一次才算数，免得一时的网络问题也发邮件
+          if look || { sleep 300; look; }; then echo "up=yes" >> "$GITHUB_OUTPUT"; else echo "up=no" >> "$GITHUB_OUTPUT"; fi
+      - name: 开或关 issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          UP: ${{ steps.get.outputs.up }}
+          URL: ${{ steps.get.outputs.url }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          n=$(gh api "repos/$GH_REPO/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" --jq '[.[]|select(.title=="网站打不开")][0].number // empty')
+          if [ "$UP" = no ]; then
+            echo "::warning::打不开 $URL"
+            [ -n "$n" ] || gh issue create --title "网站打不开" --body "从 GitHub 的机器打不开 $URL。记录：$RUN"
+          elif [ -n "$n" ]; then
+            gh issue close "$n" --comment "已恢复。记录：$RUN"
+          fi
