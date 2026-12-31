@@ -4,22 +4,47 @@ import {parts} from './geometry.js';
 import {collect,flow} from './reveal.js';
 import {draw2d} from './draw2d.js';
 import {metal} from './metal/renderer.js';
+import {pacer} from './pace.js';
 /* 交给 ui 用的接口，字段见最后一行注释。别的内部状态都不外露 */
 var api={};
 var cv=document.getElementById('frame'),btn=document.getElementById('open');
 var still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-var paint=metal(cv,parts),ctx=null;
+var paint=null,ctx=null;
+try{paint=metal(cv,parts)}catch(e){paint=false}
 if(paint===false){var plain=cv.cloneNode();cv.replaceWith(plain);cv=plain;paint=null} /* 着色器没编译成功：换一块新画布 */
 if(!paint)ctx=cv.getContext('2d');
+/* 出错就整个停下，页面退回没有动画的样子；接口照样能叫，只是什么都不做 */
+var dead=false;
+function die(e){
+  if(dead)return;dead=true;running=false;cancelAnimationFrame(tick);clearTimeout(rest);
+  window.pageSafe&&pageSafe();if(e)setTimeout(function(){throw e});
+}
+function safe(f){return function(a){if(dead)return 0;try{return f(a)}catch(e){die(e);return 0}}}
+if(!paint&&!ctx)die();
 var hero=document.getElementById('hero'),stage=document.getElementById('stage'),slot=document.getElementById('slot'),head=document.getElementById('top'),intro=stage.querySelector('.intro'),pic=stage.querySelector('.pic'),caps=[].slice.call(stage.querySelectorAll('.cap')),note=stage.querySelector('.cap-note'),narrow=matchMedia('(max-width:767px)'),tall=matchMedia('(max-width:767px),(max-aspect-ratio:5/4)');
 var VIEW={yaw:-.44,tilt:.52,zoom:1.1}; /* 首屏的观看角度 */
 var cw,ch,vw,vh,bx,by,home,full,lift=0,tuck=0,track=1;
-var sharp=2,crisp=false,pose=''; /* 金属画面按两倍精度画，细线更干净；显卡跟不上时自动降回一倍 */
+/* 金属画面按两倍精度画，细线更干净；显卡跟不上时自动降低。fine：现在是停住时的最高精度 */
+var fine=true,pose='',drew=false,rest=0,shot=null;
+var pace=pacer({density:function(){return density(false)},busy:function(){return running},giveUp:flat2d});
+function density(top){
+  var a=cw*ch||1,d=Math.min(top?2:pace.sharp,Math.sqrt(6e6/a));
+  if(!top&&(devicePixelRatio||1)<1.5)d=Math.min(d,Math.sqrt(3.5e6/a)); /* 普通屏幕动的时候少画一些，看不出差别 */
+  return Math.max(.5,d);
+}
+/* 画布大小对上现在该用的精度 */
+function fit(){
+  var d=paint?density(fine):Math.min(devicePixelRatio||1,2);
+  if(cv.width!==Math.floor(cw*d)||cv.height!==Math.floor(ch*d)){cv.width=cw*d;cv.height=ch*d;pose=''}
+  if(ctx)ctx.setTransform(d,0,0,d,0,0);
+}
+/* 停稳 0.9 秒后，按最高精度补画一张 */
+var polish=safe(function(){if(!paint||running||hold||led)return;fine=true;fit();render(shot[0],shot[1],shot[2])});
 /* 量尺寸。框架有两个位置：home 是文字旁边的小图，full 是滚动展示时的大图 */
 function size(){
-  var d=Math.min(devicePixelRatio||1,2),avail=stage.offsetHeight-lift;
+  var avail=stage.offsetHeight-lift;
   lift=narrow.matches?pic.offsetTop-8:Math.max(0,Math.max(intro.offsetHeight,pic.offsetHeight)+64-avail);stage.style.setProperty('--lift',lift+'px');
-  cw=cv.clientWidth;ch=cv.clientHeight;if(paint)d=Math.max(.5,Math.min(sharp,Math.sqrt(6e6/(cw*ch||1))));if(cv.width!==Math.floor(cw*d)||cv.height!==Math.floor(ch*d)){cv.width=cw*d;cv.height=ch*d;pose=''}if(ctx)ctx.setTransform(d,0,0,d,0,0);
+  cw=cv.clientWidth;ch=cv.clientHeight;fit();
   var a=cv.getBoundingClientRect(),r=slot.getBoundingClientRect();
   home=[r.left-a.left,r.top-a.top,r.width,r.height];
   full=narrow.matches?[0,ch*.12,cw,ch*.62]:tall.matches?[cw*.06,ch*.07,cw*.88,ch*.68]:[cw*.36,ch*.06,cw*.6,ch*.88];
@@ -53,7 +78,7 @@ function render(gs,turn,big,measure){
   var bs=parts.map(function(q){var b=q.b,d=q.d,open=gs[q.g||0];return{q:q,b:[b[0]+d[0]*open,b[1]+d[1]*open,b[2]+d[2]*open,b[3]+d[0]*open,b[4]+d[1]*open,b[5]+d[2]*open]}});
   low=0;bs.forEach(function(o){var b=o.b;[b[0],b[3]].forEach(function(x){[b[1],b[4]].forEach(function(y){[b[2],b[5]].forEach(function(z){low=Math.max(low,P(x,y,z)[1])})})})});
   if(measure)return;
-  if(paint){var now=[c,s,ct,st,cx,cy,scale].concat(gs).map(function(v){return Math.round(v*2e4)}).join();if(now!==pose){pose=now;paint(c,s,ct,st,cx,cy,scale,cw,ch,gs)}return}
+  if(paint){var now=[c,s,ct,st,cx,cy,scale].concat(gs).map(function(v){return Math.round(v*2e4)}).join();if(now!==pose){pose=now;drew=true;paint(c,s,ct,st,cx,cy,scale,cw,ch,gs)}return}
   draw2d(ctx,bs,P,eye,yaw,cw,ch);
 }
 
@@ -78,7 +103,7 @@ var ride=null,led=false,from=null;
 api.ride=function(e){
   if(ride===null){held=nowP();from={a:Math.atan2(Math.sin(drag.a),Math.cos(drag.a)),b:drag.b};drag.va=drag.vb=0;centering=false;calm=null;H.v=0;from.h=ease(H.x);led=true}
   ride=from.h+(1-from.h)*e;drag.a=from.a*(1-e);drag.b=from.b*(1-e);
-  cancelAnimationFrame(tick);running=true;step(performance.now());
+  cancelAnimationFrame(tick);running=true;frame(performance.now());
 };
 /* 中途被打断：从当前样子平滑接回滚动进度 */
 api.rideStop=function(){
@@ -90,7 +115,7 @@ api.flowTo=function(y){Y.x=y/1000;Y.v=0;if(!still)flow(y)};
 /* 直接换到首屏：所有状态归零，当场画好合拢、正对的模型，不经过中间过程 */
 api.snapHome=function(){
   S.x=S.v=want=0;btn.setAttribute('aria-pressed','false');Y.x=Y.v=0;H.x=H.v=0;calm=ride=null;led=false;slip=0;away=centering=false;seen=scrollY;
-  drag.a=drag.b=drag.va=drag.vb=0;cancelAnimationFrame(tick);running=true;last=0;step(performance.now());
+  drag.a=drag.b=drag.va=drag.vb=0;cancelAnimationFrame(tick);running=true;last=0;frame(performance.now());
 };
 function rawP(){return Math.max(0,Math.min(1,(Y.x*1000-lift-tuck)/track))}
 function nowP(){return calm?held:Math.max(0,Math.min(1,rawP()+slip))}
@@ -100,23 +125,11 @@ function release(){if(!calm)return;slip=held-rawP();calm=null}
 var A=spring(6),B=spring(6),centering=false,away=false;
 function center(){if(!drag.a&&!drag.b)return;drag.va=drag.vb=0;A.x=Math.atan2(Math.sin(drag.a),Math.cos(drag.a));B.x=drag.b;A.v=B.v=0;centering=true}
 function show(el,o,dy){o=Math.round(o*500)/500;dy=Math.round(dy*4)/4;var key=o+'/'+dy;if(el.shown===key)return;el.shown=key;el.style.opacity=o;el.style.transform=dy?'translate3d(0,'+dy+'px,0)':'';el.style.visibility=o<.01?'hidden':'visible'}
-/* 屏幕本来的刷新间隔（手机省电模式只有 30 帧，不能当成“画不动”）。空闲时量一次，回到页面时再量 */
-var beat=16.7,trial=null,gaps=[];
-function listen(){var g=[],t=0;requestAnimationFrame(function f(now){if(running){g=[];t=0}else{if(t)g.push(now-t);t=now}if(g.length<16&&document.visibilityState==='visible')requestAnimationFrame(f);else if(g.length>=16){g.sort(function(a,b){return a-b});beat=g[8]}})}
-document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')listen()});
-/* 真的比屏幕慢才降精度；降了也没变快，就恢复原来的精度，不再折腾 */
-function pace(gap){
-  if(gap>400||sharp<=.6&&!trial)return;
-  gaps.push(gap);if(gaps.length<14)return;
-  var mid=gaps.slice().sort(function(a,b){return a-b})[7];gaps=[];
-  if(trial){if(mid>trial.mid*.85){sharp=trial.sharp;pace=function(){};size()}trial=null;return}
-  if(mid>beat*1.7){trial={mid:mid,sharp:sharp};sharp=sharp>1?1:.6;size()}
-}
 function step(now){
   var dt=Math.min(.07,last?(now-last)/1000:.016),busy;
-  if(paint&&last)pace(now-last);
-  last=now;
-  if(crisp){crisp=false;size()}
+  clearTimeout(rest);
+  if(paint&&last&&drew)pace.feed(now-last); /* 只算真的画了模型的帧 */
+  drew=false;last=now;
   if(stale){stale=false;size();size();if(!still)collect(tuck-head.offsetHeight)}
   if(still){S.x=want;Y.x=scrollY/1000}else{busy=S.move(want,dt);busy=Y.move(scrollY/1000,dt)||busy;busy=coast(dt)||busy}
   if(ride!==null){Y.x=scrollY/1000;Y.v=0}
@@ -133,7 +146,8 @@ function step(now){
     if(p>.6&&want){want=0;btn.setAttribute('aria-pressed','false')}
     var q=poseAt(p),gs=q.gs.map(function(v){return Math.max(v,S.x)});
     gs=gs.map(function(v){return v*(1-h)});
-    render(gs,q.turn*(1-h),q.big*(1-h));
+    if(busy||drag.on||ride!==null)fine=false;
+    shot=[gs,q.turn*(1-h),q.big*(1-h)];fit();render(shot[0],shot[1],shot[2]);
     if(!still){
       var out=part(p,0,.13)*(1-part(h,.35,1)),cut=1-part(h,0,.4);
       if(!narrow.matches)show(intro,1-out,-out*70);else if(wasOut!==true)show(intro,1,0);
@@ -146,19 +160,32 @@ function step(now){
   }
   if(!still)flow(y);
   if(led){running=false;return}
-  if(busy&&!hold)next();else{running=false;last=0;
-    /* 动的时候降了精度，停下来就按最高精度补画一张 */
-    if(sharp<2&&y<hero.offsetHeight&&!hold){var k=sharp;sharp=2;size();render(gs,q.turn*(1-h),q.big*(1-h));sharp=k;crisp=true}}
+  if(busy&&!hold)next();else{running=false;last=0;if(paint&&!fine&&y<hero.offsetHeight&&!hold)rest=setTimeout(polish,900)}
 }
+/* 所有要画的地方都从 frame 进，出错只在这里处理 */
+var frame=safe(step);
 var tick=0;
-function next(){tick=requestAnimationFrame(step)}
+function next(){tick=requestAnimationFrame(frame)}
 /* 快速滚回顶部的途中模型看不见，先不画，省下时间让滚动顺滑 */
-var hold=false;api.hold=function(on){hold=on;if(!on)ask()};
-function ask(){if(!hold&&!led&&!running){running=true;next()}}
+var hold=false;api.hold=function(on){hold=on;if(!on){if(giving)flat2d();ask()}};
+function ask(){if(!dead&&!hold&&!led&&!running){running=true;next()}}
 /* 切换深浅色时，灯光环境也跟着换，当场重画 */
-function redraw(){if(!hold&&!led){pose='';cancelAnimationFrame(tick);running=true;last=0;step(performance.now())}}
+function redraw(){pose='';if(paint&&!dead&&!hold&&!led){cancelAnimationFrame(tick);running=true;last=0;frame(performance.now())}}
 if(paint)new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
-cv.addEventListener('redraw',redraw);
+/* 显卡画面丢了找不回来，或怎么都太慢：换一块新画布，余下时间用平面画法。
+   跳转途中旧画布正在淡入淡出，等它结束再换 */
+var giving=false;
+function flat2d(){
+  giving=true;if(hold||!paint||dead)return;
+  var old=cv,quit=paint.quit;paint=null;clearTimeout(rest);cv=old.cloneNode();cv.classList.remove('held');drag.on=false;
+  var focus=document.activeElement===old;old.replaceWith(cv);if(focus)cv.focus({preventScroll:true});quit();
+  ctx=cv.getContext('2d');if(!ctx)return die();
+  wire();stale=true;ask();
+}
+/* 另一种颜色用的环境贴图：空闲时一小步一小步做好，在动就让开 */
+function spare(){if(paint&&!dead&&(running||hold||led||paint.spare()))setTimeout(idle,running||hold||led?600:60)}
+function idle(){window.requestIdleCallback?requestIdleCallback(spare,{timeout:2000}):spare()}
+if(paint)setTimeout(idle,1500);
 function resize(){stale=true;ask()}
 /* 手机滚动时地址栏会伸缩，窗口高度跟着变一点；宽度没变就不用重新量 */
 var ww=innerWidth,wh=innerHeight;
@@ -166,27 +193,32 @@ addEventListener('resize',function(){if(innerWidth===ww&&Math.abs(innerHeight-wh
 /* 切换语言、字体加载完，高度会变，重新量一次 */
 if(window.ResizeObserver)new ResizeObserver(resize).observe(document.querySelector('main'));
 var px,py,pt;
-cv.addEventListener('pointerdown',function(e){
-  if(e.button)return;
-  drag.on=true;drag.va=drag.vb=0;px=e.clientX;py=e.clientY;pt=e.timeStamp;cv.setPointerCapture(e.pointerId);cv.classList.add('held');
-});
-cv.addEventListener('pointermove',function(e){
-  if(!drag.on)return;
-  var k=3.2/slot.offsetWidth,dt=Math.max(.004,(e.timeStamp-pt)/1000),da=(e.clientX-px)*k*1.25,db=e.pointerType==='touch'?0:(e.clientY-py)*k;
-  drag.a+=da;drag.b+=db;keep();
-  drag.va=drag.va*.6+da/dt*.4;drag.vb=drag.vb*.6+db/dt*.4;px=e.clientX;py=e.clientY;pt=e.timeStamp;ask();
-});
 function drop(e){
   if(!drag.on)return;drag.on=false;cv.classList.remove('held');
   if(still||e.type!=='pointerup'||e.timeStamp-pt>80)drag.va=drag.vb=0; /* 停住再松手就不滑 */
   drag.va=Math.max(-7,Math.min(7,drag.va));drag.vb=Math.max(-4,Math.min(4,drag.vb));ask();
 }
-cv.addEventListener('pointerup',drop);cv.addEventListener('pointercancel',drop);
-cv.addEventListener('keydown',function(e){
-  var m={ArrowLeft:[-.2,0],ArrowRight:[.2,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]}[e.key];
-  if(m){e.preventDefault();drag.a+=m[0];drag.b+=m[1];keep();ask()}
-});
-btn.onclick=function(){want=want?0:1;btn.setAttribute('aria-pressed',String(!!want));ask()};
-resize();listen();
+function wire(){
+  cv.addEventListener('redraw',redraw);cv.addEventListener('gaveup',safe(flat2d));
+  cv.addEventListener('pointerdown',function(e){
+    if(e.button)return;
+    drag.on=true;drag.va=drag.vb=0;px=e.clientX;py=e.clientY;pt=e.timeStamp;cv.setPointerCapture(e.pointerId);cv.classList.add('held');
+  });
+  cv.addEventListener('pointermove',function(e){
+    if(!drag.on)return;
+    var k=3.2/slot.offsetWidth,dt=Math.max(.004,(e.timeStamp-pt)/1000),da=(e.clientX-px)*k*1.25,db=e.pointerType==='touch'?0:(e.clientY-py)*k;
+    drag.a+=da;drag.b+=db;keep();
+    drag.va=drag.va*.6+da/dt*.4;drag.vb=drag.vb*.6+db/dt*.4;px=e.clientX;py=e.clientY;pt=e.timeStamp;ask();
+  });
+  cv.addEventListener('pointerup',drop);cv.addEventListener('pointercancel',drop);
+  cv.addEventListener('keydown',function(e){
+    var m={ArrowLeft:[-.2,0],ArrowRight:[.2,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]}[e.key];
+    if(m){e.preventDefault();drag.a+=m[0];drag.b+=m[1];keep();ask()}
+  });
+}
+wire();
+btn.onclick=function(){if(dead)return;want=want?0:1;btn.setAttribute('aria-pressed',String(!!want));ask()};
+resize();pace.listen();
 /* hold(on) 暂停画模型；flowTo(y) 内容跟上位置；ride(e)/rideStop() 模型随回顶收拢；snapHome() 直接回首屏；modelBottom() 模型最低点；calmJump(home) 旧浏览器用 */
-bd.stage=api;
+Object.keys(api).forEach(function(k){api[k]=safe(api[k])});
+bd.stage=dead?null:api;
