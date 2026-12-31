@@ -7,7 +7,7 @@
 {#- 微信号是普通文字，长按就能选中；旁边是复制按钮 -#}
 {%- macro wx() -%}{% set n = wechat().split('data-copy="')[1].split('"')[0] %}<span class="wx-no">{{ n }}</span> <button class="wx" type="button" data-copy="{{ n }}"><span class="wx-do" aria-live="polite">{{ t("action.copy") }}</span></button>{%- endmacro -%}
 {%- macro link(href, label) -%}<li class="pf-v6-c-nav__item"><a class="pf-v6-c-nav__link" href="{{ href }}"><span class="pf-v6-c-nav__link-text">{{ label }}</span></a></li>{%- endmacro -%}
-{%- macro nav(id) -%}{{ link(home ~ "#" ~ id, t(id ~ ".title")) }}{%- endmacro -%}
+{%- macro nav(id, label="") -%}{{ link(home ~ "#" ~ id, (label or t(id ~ ".title"))) }}{%- endmacro -%}
 {%- macro group(id, title, items) -%}<section class="pf-v6-c-nav__section" aria-labelledby="{{ id }}"><h2 class="pf-v6-c-nav__section-title" id="{{ id }}">{{ title }}</h2><ul class="pf-v6-c-nav__list" role="list">{{ items }}</ul></section>{%- endmacro -%}
 {%- macro step(n, key) -%}<li class="{{ S }}__step pf-m-info" role="listitem"><div class="{{ S }}__step-connector"><span class="{{ S }}__step-icon">{{ n }}</span></div><div class="{{ S }}__step-main"><div class="{{ S }}__step-title">{{ t(key) }}</div><div class="{{ S }}__step-description">{{ t(key ~ "_text") }}</div></div></li>{%- endmacro -%}
 {%- macro item(name, value) -%}<div class="{{ D }}__group"><dt class="{{ D }}__term"><span class="{{ D }}__text">{{ name }}</span></dt><dd class="{{ D }}__description"><div class="{{ D }}__text">{{ value }}</div></dd></div>{%- endmacro -%}
