@@ -39,7 +39,7 @@ function fit(){
   if(ctx)ctx.setTransform(d,0,0,d,0,0);
 }
 /* 停稳 0.9 秒后，按最高精度补画一张 */
-var polish=safe(function(){if(!paint||running||hold||led)return;fine=true;fit();render(shot[0],shot[1],shot[2])});
+var polish=safe(function(){if(!paint||running||hold||led)return;fine=true;fit();render.apply(null,shot)});
 /* 量尺寸。框架有两个位置：home 是文字旁边的小图，full 是滚动展示时的大图 */
 function size(){
   var avail=stage.offsetHeight-lift;
@@ -50,16 +50,32 @@ function size(){
   full=narrow.matches?[0,ch*.12,cw,ch*.62]:tall.matches?[cw*.06,ch*.07,cw*.88,ch*.68]:[cw*.36,ch*.06,cw*.6,ch*.88];
   tuck=-parseFloat(getComputedStyle(head).top)||0; /* 手机顶栏会先收起一行 */
   track=Math.max(1,hero.offsetHeight-stage.offsetHeight);
-  place();
+  aside();place();
 }
-/* 模型在滚动进度 p 时的样子 */
+/* 模型在滚动进度 p 时的样子。end：换到最后一句文字时的位置 */
 function poseAt(p){
   var shut=1-part(p,.72,.9);
-  return{gs:[part(p,.1,.32),part(p,.3,.48),part(p,.48,.64)].map(function(v){return v*shut}),turn:part(p,0,.36)*.42+part(p,.3,.75)*.5+part(p,.66,1)*.34,big:part(p,0,.26)};
+  return{gs:[part(p,.1,.32),part(p,.3,.48),part(p,.48,.64)].map(function(v){return v*shut}),turn:part(p,0,.36)*.42+part(p,.3,.75)*.5+part(p,.66,1)*.34,big:part(p,0,.26),end:part(p,.66,.8)};
 }
+/* 宽屏时文字在左、模型在右：模型转起来会变宽，量出最左最右的角，缩小一点再右移，让开文字。
+   room[0] 给前三句用，room[1] 给最后一句用，都是 [缩小到几倍, 右移多少] */
+var room=[[1,0],[1,0]],sides=[0,0];
+function textEnd(c){var r=document.createRange(),a=cv.getBoundingClientRect().left;r.selectNodeContents(c);return Math.max.apply(null,[0].concat([].map.call(r.getClientRects(),function(b){return b.width&&b.height?b.right-a:0})))}
+function aside(){
+  room=[[1,0],[1,0]];if(tall.matches||!cw)return;
+  room=[[caps.slice(0,3),[.2,.27,.36,.45,.53,.63,.7]],[caps.slice(3),[.8,.85,.9,.95,1]]].map(function(g){
+    var from=Math.max.apply(null,g[0].map(function(c){return paras(c)}))+40,to=cw-16,k=1,dx=0,mid=full[0]+full[2]/2;
+    var spans=g[1].map(function(p){var q=poseAt(p);render(q.gs,q.turn,q.big,0,true);return sides});
+    spans.forEach(function(s){k=Math.min(k,(to-from)/(s[1]-s[0]))});
+    spans.forEach(function(s){dx=Math.max(dx,from-(mid+(s[0]-mid)*k))});
+    spans.forEach(function(s){dx=Math.min(dx,Math.max(0,to-(mid+(s[1]-mid)*k)))});
+    return [k,dx];
+  });
+}
+function paras(c){return Math.max.apply(null,[].map.call(c.children,textEnd))}
 /* 说明文字在模型下面时，紧跟模型最低的那个角。前三句用同一高度，最后一句按合拢后的模型算 */
 function place(){
-  var on=tall.matches&&cw,gap=narrow.matches?28:36,lows=on?[.27,.45,.63,.95].map(function(p){var q=poseAt(p);render(q.gs,q.turn,q.big,true);return low}):[],open=Math.max(lows[0],lows[1],lows[2]);
+  var on=tall.matches&&cw,gap=narrow.matches?28:36,lows=on?[.27,.45,.63,.95].map(function(p){var q=poseAt(p);render(q.gs,q.turn,q.big,0,true);return low}):[],open=Math.max(lows[0],lows[1],lows[2]);
   caps.forEach(function(c,i){
     if(!on){c.style.top=c.style.bottom=c.style.marginTop='';return}
     c.style.bottom='auto';c.style.marginTop=0;c.style.top=Math.min((i<3?open:lows[3])+gap,ch-c.offsetHeight-(narrow.matches?84:32))+'px';
@@ -67,16 +83,18 @@ function place(){
 }
 /* 模型最低的角在窗口里的高度，用来判断还看不看得到模型 */
 var low=0;api.modelBottom=function(){return cv.getBoundingClientRect().top+low};
-function render(gs,turn,big,measure){
+api.modelSides=function(){var a=cv.getBoundingClientRect().left;return [a+sides[0],a+sides[1]]};
+function render(gs,turn,big,end,measure){
   if(!cw)return;
   var open=gs[0]*.6+gs[1]*.2+gs[2]*.2;bx=mix(home[0],full[0],big);by=mix(home[1],full[1],big);vw=mix(home[2],full[2],big);vh=mix(home[3],full[3],big);
   var yaw=VIEW.yaw+turn+drag.a,tilt=Math.max(.22,Math.min(1.02,mix(VIEW.tilt,.8,open)+drag.b));
   var c=Math.cos(yaw),s=Math.sin(yaw),ct=Math.cos(tilt),st=Math.sin(tilt);
   var scale=Math.min(vw/284,vh/190)*mix(VIEW.zoom,.64,open)*Math.min(1,vh/(vw/284*((Math.abs(s)*210+Math.abs(c)*150)*st*1.2+18))),cx=bx+vw/2,cy=by+vh*.48,far=900;
+  scale*=mix(1,mix(room[0][0],room[1][0],end),big);cx+=mix(room[0][1],room[1][1],end)*big;
   function P(x,y,z){var a=x*c-y*s,b=x*s+y*c,k=far/(far+b*ct-z*st);return[cx+a*scale*k,cy-(b*st+z*ct)*scale*k]}
   var eye=[-s*ct,-c*ct,st];
   var bs=parts.map(function(q){var b=q.b,d=q.d,open=gs[q.g||0];return{q:q,b:[b[0]+d[0]*open,b[1]+d[1]*open,b[2]+d[2]*open,b[3]+d[0]*open,b[4]+d[1]*open,b[5]+d[2]*open]}});
-  low=0;bs.forEach(function(o){var b=o.b;[b[0],b[3]].forEach(function(x){[b[1],b[4]].forEach(function(y){[b[2],b[5]].forEach(function(z){low=Math.max(low,P(x,y,z)[1])})})})});
+  low=0;sides=[1e9,-1e9];bs.forEach(function(o){var b=o.b;[b[0],b[3]].forEach(function(x){[b[1],b[4]].forEach(function(y){[b[2],b[5]].forEach(function(z){var v=P(x,y,z);low=Math.max(low,v[1]);sides[0]=Math.min(sides[0],v[0]);sides[1]=Math.max(sides[1],v[0])})})})});
   if(measure)return;
   if(paint){var now=[c,s,ct,st,cx,cy,scale].concat(gs).map(function(v){return Math.round(v*2e4)}).join();if(now!==pose){pose=now;drew=true;paint(c,s,ct,st,cx,cy,scale,cw,ch,gs)}return}
   draw2d(ctx,bs,P,eye,yaw,cw,ch);
@@ -147,7 +165,7 @@ function step(now){
     var q=poseAt(p),gs=q.gs.map(function(v){return Math.max(v,S.x)});
     gs=gs.map(function(v){return v*(1-h)});
     if(busy||drag.on||ride!==null)fine=false;
-    shot=[gs,q.turn*(1-h),q.big*(1-h)];fit();render(shot[0],shot[1],shot[2]);
+    shot=[gs,q.turn*(1-h),q.big*(1-h),q.end];fit();render.apply(null,shot);
     if(!still){
       var out=part(p,0,.13)*(1-part(h,.35,1)),cut=1-part(h,0,.4);
       if(!narrow.matches)show(intro,1-out,-out*70);else if(wasOut!==true)show(intro,1,0);
