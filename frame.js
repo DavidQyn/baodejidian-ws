@@ -102,8 +102,8 @@
   }
   /* 点按钮或菜单跳转时，不重放一遍拆开合上：先把动画停在当前画面，
      回顶部就直接平稳地收回到首屏的样子；中途自己滚动则接回正常进度 */
-  var calm=null,held=0,slip=0,H=spring(4.5),calmEnd=0;
-  window.calmJump=function(home){if(still)return;held=nowP();calm=home?'home':'away';slip=0;calmEnd=performance.now()+4000;ask()};
+  var calm=null,held=0,slip=0,H=spring(4.5),calmEnd=0,seen=0;
+  window.calmJump=function(home){if(still)return;held=nowP();calm=home?'home':'away';seen=scrollY;slip=0;calmEnd=performance.now()+4000;ask()};
   function rawP(){return Math.max(0,Math.min(1,(Y.x*1000-lift-tuck)/track))}
   function nowP(){return calm?held:Math.max(0,Math.min(1,rawP()+slip))}
   function release(){if(!calm)return;slip=held-rawP();calm=null}
@@ -120,9 +120,10 @@
     if(scrollY>120&&calm!=='home')away=true;else if(away&&(scrollY<40||calm==='home')){away=false;if(!drag.on)center();if(want){want=0;btn.setAttribute('aria-pressed','false')}}
     if(centering){if(drag.on)centering=false;else{var ca=A.move(0,dt),cb=B.move(0,dt);drag.a=A.x;drag.b=B.x;centering=ca||cb;busy=true}}
     if(slip){slip*=Math.exp(-5*dt);if(Math.abs(slip)<.0005)slip=0;busy=true}
-    if(calm==='home'){busy=true;if(!H.move(1,dt)&&y<2){calm=null;H.x=H.v=0}}
+    if(calm==='home'){busy=true;H.move(1,dt);if(scrollY>seen+4)release();else if(H.x>.97&&y<2){calm=null;H.x=H.v=0}}
     else{busy=H.move(0,dt)||busy;if(calm){busy=true;if(y>hero.offsetHeight||now>calmEnd)release();if(y>hero.offsetHeight)slip=0}}
     if(calm&&now>calmEnd)release();
+    seen=scrollY;
     var p=still?0:nowP(),h=ease(H.x);
     if(y<hero.offsetHeight){
       if(p>.6&&want){want=0;btn.setAttribute('aria-pressed','false')}
