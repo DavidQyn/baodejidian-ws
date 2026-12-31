@@ -1,0 +1,33 @@
+/* 兜底：旧浏览器、没有脚本、脚本出错、打印。正常的浏览器用不到这里的规则 */
+/* 不认识 color-mix 的浏览器，PatternFly 按钮的底色会整条失效，去掉点击波纹就正常 */
+@supports not (color:color-mix(in srgb,red,blue)){.pf-v6-c-button{--pf-v6-c-button--Background--click:none}}
+/* 顶栏的位置不依赖 :has() */
+.pf-v6-c-masthead__content{grid-column:var(--pf-v6-c-masthead__main--toggle--content--GridColumn)}
+/* 不认识 translate 属性：搜索框改用外边距居中 */
+@supports not (translate:0 0){#find-box{margin-top:-18.5px}}
+/* 没有脚本，或 pageSafe() 去掉了 js 类：首屏恢复普通高度，用静态图代替模型。图只在这时才下载 */
+html:not(.js) .hero::after,html:not(.js) .hint,html:not(.js) #open,html:not(.js) #frame,html:not(.js) .caps{display:none}
+/* 出错时可能停在渐入的半路上，全部直接显示 */
+html:not(.js) main *{opacity:1!important;transform:none!important;visibility:visible!important}
+html:not(.js) .plan>*{stroke-dashoffset:0}
+html:not(.js) .stage{position:static;height:auto}
+html:not(.js) .stage .pic{width:100%}
+html:not(.js) #slot{background:url(frame.webp) center/contain no-repeat}
+/* 字放得很大或屏幕很窄时，长号码可以折行，不把页面撑宽 */
+.pf-v6-c-description-list__text,.acts .pf-v6-c-button{overflow-wrap:anywhere}
+#contact .pf-v6-c-description-list{--pf-v6-c-description-list__term--width:min(12ch,140px);--pf-v6-c-description-list--m-horizontal__description--width:minmax(0,1fr)}
+@media(max-width:279px){
+  .pf-v6-c-table{--pf-v6-c-table--cell--WordBreak:break-word}
+  #totop{--beside:0px!important;inset-block-end:72px}
+  .tools{gap:0}#lang .pf-v6-c-button__text{display:none}#lang .pf-v6-c-button__icon{margin:0}
+  #contact .pf-v6-c-description-list{--pf-v6-c-description-list__group--GridTemplateColumns:minmax(0,1fr)}
+}
+/* 打印：去掉滚动段、按钮和页脚（电话在联系栏里已经有），线图画完整，条目不被切成两半 */
+@media print{
+  main *{opacity:1!important;transform:none!important;visibility:visible!important}
+  .hero::after,.caps,#frame,.pic,.tools,.menu,.cta.cta,#side-btn,#side-page,#side-shade,#totop,#dock,.wx,.acts,.foot{display:none!important}
+  .pf-v6-c-masthead,.stage{position:static!important}.stage{height:auto!important}.stage>.duo{display:block!important;height:auto!important}
+  .plan>*{stroke-dashoffset:0!important}
+  .row,.band{padding-block:24px}.plan{max-height:7cm}
+  .row,.band,.case,li,tr{break-inside:avoid}
+}

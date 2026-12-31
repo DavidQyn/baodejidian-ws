@@ -1,6 +1,6 @@
 /* 搜索框：展开动画是 PatternFly 自带的；整个框固定在按钮位置向左展开，页头其他内容不移动 */
 #find{position:relative;width:37px;height:37px;flex:none}
-#find-box{position:absolute;z-index:2;inset:50% 0 auto auto;translate:0 -50%;width:min(24rem,calc(100vw - 76px));justify-content:flex-end;pointer-events:none}
+#find-box{position:absolute;z-index:2;top:50%;right:0;translate:0 -50%;width:min(24rem,calc(100vw - 76px));justify-content:flex-end;pointer-events:none}
 #find-box.pf-m-expanded,#find-open{pointer-events:auto}
 #find-box:not(.pf-m-expanded)>.pf-m-search-action{overflow:hidden}
 #find-box::before{content:"";position:absolute;inset:-6px 0 -6px -8px;background:var(--head);opacity:0;transition:opacity var(--pf-t--global--motion--duration--fade--default)}
@@ -28,13 +28,13 @@
   .side-on #side-shade{opacity:1;visibility:visible}
   #side-btn{--pf-v6-c-button--hamburger-icon--TransitionDuration:var(--pf-t--global--motion--duration--slide-in--default)}
 }
-@media(max-width:991px){.menu{display:none}.case{grid-template-columns:1fr;gap:24px}}
+@media(max-width:991px){.menu{display:none}.case{grid-template-columns:minmax(0,1fr);gap:24px}}
 @media(max-width:767px){
   .wrap{padding-inline:16px}
   :root{--bar:53px}.pf-v6-c-masthead{top:-59px;height:112px;padding:16px 16px 8px;row-gap:8px;align-content:start}
   .pf-v6-c-masthead__brand{height:43px;padding-bottom:8px;border-bottom:1px solid var(--pf-t--global--border--color--default)}
   .cta.cta{display:none}
-  .duo,.cols{grid-template-columns:1fr;gap:28px}.stage>.duo{grid-template-columns:1fr;gap:28px;height:auto;padding-block:40px 0}.hero::after{height:170vh}
+  .duo,.cols{grid-template-columns:minmax(0,1fr);gap:28px}.stage>.duo{grid-template-columns:minmax(0,1fr);gap:28px;height:auto;padding-block:40px 0}.hero::after{height:170vh}
   .cap{top:auto;bottom:104px;width:auto;left:16px;right:16px;font-size:16px}.cap .big{margin-bottom:6px}.cap-note{top:16px;bottom:auto;font-size:12px}
   .row{padding-block:56px}.band{padding-block:56px}h2{font-size:26px}
   .facts .wrap{grid-template-columns:1fr 1fr;padding-inline:0}.facts dl>div,.facts dl>div:first-child{padding:16px}
@@ -50,5 +50,4 @@
   @starting-style{#dock-menu{opacity:0;scale:.95}}
   .foot{padding-bottom:88px}
 }
-@media print{main *{opacity:1!important;transform:none!important}}
 @media(prefers-reduced-motion:reduce){.hero::after{display:none}html{scroll-behavior:auto}*,*::before,*::after,::backdrop{transition:none!important;animation:none!important}}
