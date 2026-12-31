@@ -1,4 +1,4 @@
-import {root} from './dom.js';
+import {root,model} from './dom.js';
 import {topSync} from './sync.js';
 import {dockOpen} from './dock.js';
 import {sideOpen} from './side.js';
@@ -9,10 +9,10 @@ var rising=false;
 export function goTop(){
   if(rising)return;stopTravel();
   var all=function(s){return [].slice.call(document.querySelectorAll(s))},bar=document.querySelector('.pf-v6-c-masthead'),
-    seen=bd.stage?bd.stage.modelBottom()-bar.getBoundingClientRect().bottom:0; /* 模型最低的角离顶栏还有多远 */
-  if(!bd.stage||!bar.animate||matchMedia('(prefers-reduced-motion:reduce)').matches){if(bd.stage)bd.stage.calmJump(true);scrollTo(0,0);return}
-  if(seen>0){dockOpen(false);sideOpen(false,true);travel(0,Math.max(900,Math.min(1600,800+scrollY*.5)),function(e){bd.stage.ride(e)},function(ok){if(ok){bd.stage.snapHome();topSync()}else bd.stage.rideStop()});return}
-  rising=true;dockOpen(false);sideOpen(false,true);bd.stage.hold(true);
+    seen=(model('modelBottom')||0)-bar.getBoundingClientRect().bottom; /* 模型最低的角离顶栏还有多远 */
+  if(!bd.stage||!bar.animate||matchMedia('(prefers-reduced-motion:reduce)').matches){model('calmJump',true);scrollTo(0,0);return}
+  if(seen>0){dockOpen(false);sideOpen(false,true);travel(0,Math.max(900,Math.min(1600,800+scrollY*.5)),function(e){model('ride',e)},function(ok){if(ok){model('snapHome');topSync()}else model('rideStop')});return}
+  rising=true;dockOpen(false);sideOpen(false,true);model('hold',true);
   var from=scrollY,time=Math.min(1050,700+from*.08),t0=0,shown=false,stop=false;
   var outs=all('main>section:not(#hero)>.wrap,.facts>.wrap,.foot>.wrap,.stage .intro,.stage .pic,.stage .caps,#frame').map(function(el){
     return el.animate({opacity:[getComputedStyle(el).opacity,0]},{duration:420,easing:'cubic-bezier(.4,0,.6,1)',fill:'both'})});
@@ -20,7 +20,7 @@ export function goTop(){
   /* 电脑上首屏早就固定在原位，可以提前出现，不留空白；手机上等顶栏快到位 */
   var near=matchMedia('(max-width:767px)').matches?400:innerHeight*1.2;
   function reveal(){
-    shown=true;bd.stage.snapHome();
+    shown=true;model('snapHome');
     ['.hero .kicker','.hero h1','.hero .lead','.hero .acts','#frame','.pic .hint','#open'].forEach(function(s,i){
       var el=document.querySelector(s);
       el.animate({opacity:[0,1]},{duration:480,delay:i*85,easing:'cubic-bezier(.4,0,.2,1)',fill:'backwards'});
@@ -30,7 +30,7 @@ export function goTop(){
   }
   function end(){
     stop=true;['wheel','touchstart'].forEach(function(n){removeEventListener(n,end)});
-    bd.stage.hold(false);if(!shown)outs.forEach(function(a){a.cancel()});topSync();pills.forEach(function(a){a.cancel()});rising=false;
+    model('hold',false);if(!shown)outs.forEach(function(a){a.cancel()});topSync();pills.forEach(function(a){a.cancel()});rising=false;
   }
   ['wheel','touchstart'].forEach(function(n){addEventListener(n,end,{passive:true})});
   requestAnimationFrame(function move(now){

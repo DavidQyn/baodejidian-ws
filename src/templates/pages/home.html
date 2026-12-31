@@ -7,4 +7,4 @@
 {% include "sections/order.html" %}
 {% include "sections/contact.html" %}
 {% endblock %}
-{% block scripts %}<script src="{{ asset("stage.js") }}"></script>{% endblock %}
+{% block scripts %}<script src="{{ asset("stage.js") }}" onload="bd.check()" onerror="pageSafe()"></script>{% endblock %}

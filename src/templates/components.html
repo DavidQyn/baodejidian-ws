@@ -4,6 +4,8 @@
 {%- set S = "pf-v6-c-progress-stepper" -%}
 {%- macro btn(kind, label, href) -%}<a class="{{ B }} {{ kind }}" href="{{ href }}"><span class="{{ B }}__text">{{ label }}</span></a>{%- endmacro -%}
 {%- macro email_button(kind) -%}{% if email %}{{ mail(' class="' ~ B ~ ' ' ~ kind ~ '"', "action.email_button") }}{% else %}<span class="{{ B }} {{ kind }}"><span class="{{ B }}__text">{{ fact("email") }}</span></span>{% endif %}{%- endmacro -%}
+{#- 微信号是普通文字，长按就能选中；旁边是复制按钮 -#}
+{%- macro wx() -%}{% set n = wechat().split('data-copy="')[1].split('"')[0] %}<span class="wx-no">{{ n }}</span> <button class="wx" type="button" data-copy="{{ n }}"><span class="wx-do" aria-live="polite">{{ t("action.copy") }}</span></button>{%- endmacro -%}
 {%- macro link(href, label) -%}<li class="pf-v6-c-nav__item"><a class="pf-v6-c-nav__link" href="{{ href }}"><span class="pf-v6-c-nav__link-text">{{ label }}</span></a></li>{%- endmacro -%}
 {%- macro nav(id) -%}{{ link(home ~ "#" ~ id, t(id ~ ".title")) }}{%- endmacro -%}
 {%- macro group(id, title, items) -%}<section class="pf-v6-c-nav__section" aria-labelledby="{{ id }}"><h2 class="pf-v6-c-nav__section-title" id="{{ id }}">{{ title }}</h2><ul class="pf-v6-c-nav__list" role="list">{{ items }}</ul></section>{%- endmacro -%}

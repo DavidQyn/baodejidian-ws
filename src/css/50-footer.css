@@ -2,8 +2,10 @@
 .foot{background:var(--pf-t--global--background--color--secondary--default);border-top:1px solid var(--pf-t--global--border--color--default);padding-block:var(--pf-t--global--spacer--2xl) var(--pf-t--global--spacer--lg);font-size:var(--pf-t--global--font--size--body--sm);color:var(--pf-t--global--text--color--subtle);line-height:1.5}
 .foot ul{list-style:none;margin:0;padding:0;display:grid;gap:var(--pf-t--global--spacer--xs);justify-items:start}
 .foot-t{margin:0 0 var(--pf-t--global--spacer--sm)}.foot-t,.foot-name{font-family:var(--pf-t--global--font--family--heading);font-weight:500;color:var(--pf-t--global--text--color--regular)}
-.wx{border:0;padding:0;background:none;font:inherit;color:inherit;cursor:pointer;user-select:text;-webkit-user-select:text;text-align:start}.wx-do{margin-inline-start:.4em;color:var(--pf-t--global--text--color--link--default)}.wx:hover .wx-do{text-decoration:underline;text-underline-offset:.2em}
+.wx-no{cursor:pointer;user-select:all;-webkit-user-select:all}.wx{border:0;padding:0;background:none;font:inherit;color:inherit;cursor:pointer}.wx-do{margin-inline-start:.4em;color:var(--pf-t--global--text--color--link--default)}.wx:hover .wx-do,.wx-no:hover+.wx .wx-do{text-decoration:underline;text-underline-offset:.2em}
 .foot a,.foot button{color:inherit;text-decoration:none}.foot button{border:0;padding:0;background:none;font:inherit;cursor:pointer}
+/* 点按范围上下各加 4px，外边距抵消，文字位置不变 */
+.foot a,.foot button{padding-block:4px;margin-block:-4px}
 .foot a:hover,.foot button:hover{text-decoration:underline;text-underline-offset:.2em}
 .foot .foot-name{display:inline-flex;align-items:center;gap:var(--pf-t--global--spacer--sm);color:var(--pf-t--global--text--color--regular)}.foot .foot-name:hover{text-decoration:none;color:var(--pf-t--global--text--color--link--hover)}
 .foot p:not(.foot-t){margin:var(--pf-t--global--spacer--sm) 0 var(--pf-t--global--spacer--md)}.foot address{font-style:normal;line-height:1.9}
