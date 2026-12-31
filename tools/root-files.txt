@@ -2,9 +2,9 @@
 PATTERNFLY-LICENSE.txt
 favicon.svg
 fonts/OFL.txt
-fonts/RedHatDisplayVF.woff2
-fonts/RedHatTextVF.woff2
-frame.js
+fonts/bd-display.woff2
+fonts/bd-text.woff2
+frame.webp
 index.html
-patternfly.css
-site.css
+stage.js
+ui.js
