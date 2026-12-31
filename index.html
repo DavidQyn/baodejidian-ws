@@ -36,7 +36,7 @@ if(/Mac|iPhone|iPad|iPod/.test(navigator.platform||navigator.userAgent))document
 })();
 </script>
 <link rel="stylesheet" href="patternfly.css?v=9f181f97">
-<link rel="stylesheet" href="site.css?v=45acaeee">
+<link rel="stylesheet" href="site.css?v=c6892cd2">
 </head>
 <body>
 <header class="pf-v6-c-masthead" id="top"><div class="pf-v6-c-masthead__main"><span class="pf-v6-c-masthead__toggle"><button class="pf-v6-c-button pf-m-hamburger pf-m-plain" type="button" id="side-btn" aria-expanded="false" aria-controls="side"><span class="pf-v6-c-button__icon"><svg viewBox="0 0 10 10" class="pf-v6-c-button--hamburger-icon pf-v6-svg" width="1em" height="1em" aria-hidden="true"><path class="pf-v6-c-button--hamburger-icon--top" d="M1,1 L9,1"/><path class="pf-v6-c-button--hamburger-icon--middle" d="M1,5 L9,5"/><path class="pf-v6-c-button--hamburger-icon--arrow" d="M1,5 L1,5 L1,5"/><path class="pf-v6-c-button--hamburger-icon--bottom" d="M9,9 L1,9"/></svg></span></button></span><div class="pf-v6-c-masthead__brand"><a class="pf-v6-c-masthead__logo logo" href="#top"><svg class="mark" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true" width="32" height="24"><rect x="2" y="3" width="28" height="18" rx="2.5"/><path d="M11.3 3v18M20.7 3v18"/></svg><span><span lang="zh-CN">宝德机电</span><span lang="en">Baode</span></span></a></div></div>
@@ -127,7 +127,8 @@ function topSync(){
 }
 addEventListener('scroll',function(){if(!queued){queued=true;requestAnimationFrame(topSync)}},{passive:true});
 addEventListener('resize',topSync);
-document.querySelectorAll('a[href="#top"]').forEach(function(a){a.onclick=function(e){e.preventDefault();history.replaceState(history.state,'',location.pathname+location.search);scrollTo(0,0)}});
+document.querySelectorAll('a[href="#top"]').forEach(function(a){a.onclick=function(e){e.preventDefault();history.replaceState(history.state,'',location.pathname+location.search);if(window.calmJump)calmJump(true);scrollTo(0,0)}});
+document.addEventListener('click',function(e){var a=e.target.closest('a[href^="#"]');if(a&&a.hash.length>1&&a.hash!=='#top'&&window.calmJump)calmJump(false)},true);
 /* 搜索：只在本页里找，中英文都能搜，输入的内容不会发到别处 */
 var find=document.getElementById('find'),findBox=document.getElementById('find-box'),findIn=document.getElementById('find-in'),findOpen=document.getElementById('find-open'),findOut=document.getElementById('find-out'),findList=document.getElementById('find-list'),index=null,hits=[],active=-1;
 function words(el,l){
@@ -187,7 +188,7 @@ function findShow(on,back){
   if(on){sideOpen(false);dockOpen(false);findIn.focus()}else{findIn.value='';search();findIn.blur();if(back)setTimeout(function(){findOpen.focus({preventScroll:true})},260)}
 }
 function go(el){
-  findShow(false);el.scrollIntoView({block:el.matches('section')?'start':'center'});
+  findShow(false);if(window.calmJump)calmJump(false);el.scrollIntoView({block:el.matches('section')?'start':'center'});
   el.classList.remove('found');void el.offsetWidth;el.classList.add('found');
 }
 findOpen.onclick=function(){findShow(true)};
@@ -216,6 +217,6 @@ if('IntersectionObserver' in window){
 (function(){var had=null;try{had=localStorage.getItem('lang')}catch(e){}if(!had&&!/^(zh|en)/i.test(navigator.language||'zh'))openAsk()})();
 themeBtn.onclick=function(){smooth(flipTheme)};
 </script>
-<script src="frame.js?v=b21806f7"></script>
+<script src="frame.js?v=4ca47973"></script>
 </body>
 </html>
