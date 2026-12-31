@@ -1,6 +1,6 @@
-/* 报价弹窗：电脑上是大窗口，手机上占满整屏。里面的工具自己滚动 */
+/* 报价弹窗：PatternFly 中号弹窗（840px），标题栏间距用默认值；手机上占满整屏。里面的工具自己滚动 */
 #quote[open]{display:flex}
-#quote{width:min(1200px,calc(100vw - 64px));max-width:none;height:90vh;height:90dvh;max-height:none}
+#quote{height:100%}
 #quote #quote-in{position:relative;flex:1;min-height:0;margin:0;padding:0;overflow:hidden}
 #quote iframe{display:block;width:100%;height:100%;border:0;color-scheme:normal;transition:opacity var(--pf-t--global--motion--duration--md)}
 #quote.loading iframe{opacity:0}
@@ -8,6 +8,6 @@
 #quote.loading .quote-wait{display:flex}
 #quote.loading .quote-wait a{position:relative;z-index:1}
 html.quote-on{overflow:hidden;padding-right:var(--quote-gap)} /* 补上滚动条的宽度，页面不左右跳 */
-#quote-t{outline:0}
-@media(max-width:767px){#quote{width:100vw;height:100vh;height:100dvh;margin:0;border:0;border-radius:0}}
+#quote-t{margin:0;outline:0}
+@media(max-width:767px){#quote{width:100%;max-width:none;height:100%;max-height:none;margin:0;border:0;border-radius:0}}
 #quote-out[hidden]{display:none}
