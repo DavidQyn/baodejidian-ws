@@ -10,7 +10,7 @@
 /* 全站的缓动：开始慢、中间快、结尾慢慢停下 */
 :root{
   --pf-t--global--motion--timing-function--default:cubic-bezier(.5,0,.1,1);--pf-t--global--motion--timing-function--decelerate:cubic-bezier(.4,0,.05,1);--pf-t--global--motion--timing-function--accelerate:cubic-bezier(.5,0,.2,1);
-  --pf-t--global--motion--duration--md:280ms;--pf-t--global--motion--duration--lg:480ms;--pf-t--global--motion--duration--xl:620ms;
+  --pf-t--global--motion--duration--md:320ms;--pf-t--global--motion--duration--lg:560ms;--pf-t--global--motion--duration--xl:720ms;
 }
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;font:400 16px/1.6 var(--pf-t--global--font--family--body);color:var(--pf-t--global--text--color--regular);-webkit-text-size-adjust:100%}
@@ -45,7 +45,7 @@ p{margin:0}.soft{color:var(--pf-t--global--text--color--subtle)}
 @supports(height:1svh){.hero{--avail:calc(100svh - var(--bar))}}
 /* 首屏：stage 停在屏幕上，下面多出来的一段用来“滚着看” */
 .stage{--lift:0px;position:sticky;top:calc(var(--bar) - var(--lift));height:calc(var(--avail) + var(--lift));overflow:clip}
-.hero::after{content:"";display:block;height:210vh}
+.hero::after{content:"";display:block;height:240vh}
 .stage>.duo{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:24px;position:relative;z-index:1;height:100%;padding-block:32px;pointer-events:none;min-height:min-content}.stage .intro>*,.stage #open{pointer-events:auto}.intro,.stage .pic{will-change:transform,opacity}
 #slot{aspect-ratio:10/7.4}@media(min-width:768px){#slot{max-height:calc(var(--avail) - 140px)}}
 .caps{position:absolute;z-index:1;left:0;right:0;bottom:0;height:var(--avail);pointer-events:none}
@@ -55,6 +55,7 @@ p{margin:0}.soft{color:var(--pf-t--global--text--color--subtle)}
 /* 接近正方形或竖着的窗口：文字居中放上面，模型放大放下面 */
 @media(min-width:768px) and (max-aspect-ratio:5/4){
   .stage>.duo{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:8px;justify-items:center;text-align:center;padding-block:clamp(24px,6vh,72px) 24px}
+  .stage .intro h1{margin-inline:auto}
   .stage .intro h1{font-size:clamp(44px,6vw,72px)}.lead{margin-inline:auto;text-wrap:balance}.stage .acts{justify-content:center;margin-top:24px}
   .stage .pic{align-self:stretch;width:100%;display:flex;flex-direction:column;align-items:center}#slot#slot{flex:1;width:min(100%,900px);aspect-ratio:auto;max-height:none;min-height:0}
   .cap{top:auto;bottom:72px;width:min(60%,480px)}
@@ -87,6 +88,35 @@ dialog::backdrop{background:rgba(3,3,3,.55)}
 #ask-t{margin:0}
 /* 动画：时长和缓动用 PatternFly 的动画变量。出现时先快后慢，离开更短 */
 ::view-transition-old(root),::view-transition-new(root){animation-duration:var(--pf-t--global--motion--duration--lg);animation-timing-function:var(--pf-t--global--motion--timing-function--default)}
+/* 回到顶部的变形过渡 */
+.morph::view-transition-group(*){animation-duration:1.15s;animation-timing-function:cubic-bezier(.55,0,.1,1)}
+.morph::view-transition-old(*),.morph::view-transition-new(*){animation-duration:1.15s;animation-timing-function:cubic-bezier(.55,0,.1,1)}
+.morph::view-transition-old(m-title),.morph::view-transition-new(m-title),.morph::view-transition-old(m-lead),.morph::view-transition-new(m-lead),.morph::view-transition-old(m-cta),.morph::view-transition-new(m-cta),.morph::view-transition-old(m-model),.morph::view-transition-new(m-model){width:100%;height:100%;object-fit:contain}
+.morph::view-transition-old(m-out1){animation:m-off .6s 0.00s cubic-bezier(.5,0,.2,1) both}
+.morph::view-transition-old(m-out2){animation:m-off .6s 0.02s cubic-bezier(.5,0,.2,1) both}
+.morph::view-transition-old(m-out3){animation:m-off .6s 0.04s cubic-bezier(.5,0,.2,1) both}
+.morph::view-transition-old(m-out4){animation:m-off .6s 0.06s cubic-bezier(.5,0,.2,1) both}
+.morph::view-transition-old(m-out5){animation:m-off .6s 0.08s cubic-bezier(.5,0,.2,1) both}
+.morph::view-transition-old(m-out6){animation:m-off .6s 0.10s cubic-bezier(.5,0,.2,1) both}
+.morph::view-transition-old(m-out7){animation:m-off .6s 0.12s cubic-bezier(.5,0,.2,1) both}
+.morph::view-transition-old(m-out8){animation:m-off .6s 0.14s cubic-bezier(.5,0,.2,1) both}
+.morph::view-transition-old(m-out9){animation:m-off .6s 0.16s cubic-bezier(.5,0,.2,1) both}
+.morph::view-transition-old(m-out10){animation:m-off .6s 0.18s cubic-bezier(.5,0,.2,1) both}
+.morph::view-transition-old(m-out11){animation:m-off .6s 0.20s cubic-bezier(.5,0,.2,1) both}
+.morph::view-transition-old(m-out12){animation:m-off .6s 0.22s cubic-bezier(.5,0,.2,1) both}
+.morph::view-transition-old(m-title),.morph::view-transition-old(m-lead),.morph::view-transition-old(m-cta){animation:m-gone .42s cubic-bezier(.4,0,.6,1) both}
+.morph::view-transition-new(m-title),.morph::view-transition-new(m-lead),.morph::view-transition-new(m-cta){animation:m-come .6s .32s cubic-bezier(.4,0,.2,1) both}
+.morph-keep::view-transition-old(m-model){animation:none;opacity:0}.morph-keep::view-transition-new(m-model){animation:none;opacity:1}
+@keyframes m-gone{to{opacity:0}}@keyframes m-come{from{opacity:0}}
+.morph::view-transition-new(m-kick):only-child{animation:m-on .85s .25s cubic-bezier(.4,0,.05,1) both}
+.morph::view-transition-new(m-title):only-child,.morph::view-transition-new(m-lead):only-child,.morph::view-transition-new(m-cta):only-child{animation:m-on .9s .2s cubic-bezier(.4,0,.05,1) both}
+.morph::view-transition-new(m-cta2):only-child{animation:m-on .85s .32s cubic-bezier(.4,0,.05,1) both}
+.morph::view-transition-new(m-hint):only-child,.morph::view-transition-new(m-hint2):only-child{animation:m-on .85s .4s cubic-bezier(.4,0,.05,1) both}
+.morph::view-transition-new(m-model):only-child{animation:m-grow 1.15s cubic-bezier(.4,0,.05,1) both}
+.morph::view-transition-old(m-lead):only-child,.morph::view-transition-old(m-title):only-child{animation:m-off .6s cubic-bezier(.5,0,.2,1) both}
+@keyframes m-off{to{opacity:0;transform:translateY(60px) scale(.9)}}@keyframes m-on{from{opacity:0;transform:translateY(48px) scale(.94)}}@keyframes m-grow{from{opacity:0;transform:translateY(22%) scale(.6)}}
+.morph #totop,.morph #dock{transition:none}
+.side h2,.hero h1,.cap .big,#contact h2{width:fit-content}
 dialog.pf-v6-c-modal-box{opacity:0;translate:0 12px;transition:opacity var(--pf-t--global--motion--duration--md) var(--pf-t--global--motion--timing-function--accelerate),translate var(--pf-t--global--motion--duration--md) var(--pf-t--global--motion--timing-function--accelerate),display var(--pf-t--global--motion--duration--md) allow-discrete,overlay var(--pf-t--global--motion--duration--md) allow-discrete}
 dialog.pf-v6-c-modal-box[open]{opacity:1;translate:none;transition-duration:var(--pf-t--global--motion--duration--lg);transition-timing-function:var(--pf-t--global--motion--timing-function--decelerate)}
 dialog::backdrop{opacity:0;transition:opacity var(--pf-t--global--motion--duration--md) linear,display var(--pf-t--global--motion--duration--md) allow-discrete,overlay var(--pf-t--global--motion--duration--md) allow-discrete}
@@ -130,7 +160,7 @@ dialog[open]::backdrop{opacity:1}
   :root{--bar:53px}.pf-v6-c-masthead{top:-59px;height:112px;padding:16px 16px 8px;row-gap:8px;align-content:start}
   .pf-v6-c-masthead__brand{height:43px;padding-bottom:8px;border-bottom:1px solid var(--pf-t--global--border--color--default)}
   .cta.cta{display:none}
-  .duo,.cols{grid-template-columns:1fr;gap:28px}.stage>.duo{grid-template-columns:1fr;gap:28px;height:auto;padding-block:40px 0}.hero::after{height:170vh}
+  .duo,.cols{grid-template-columns:1fr;gap:28px}.stage>.duo{grid-template-columns:1fr;gap:28px;height:auto;padding-block:40px 0}.hero::after{height:195vh}
   .cap{top:auto;bottom:104px;width:auto;left:16px;right:16px;font-size:16px}.cap .big{margin-bottom:6px}.cap-note{top:16px;bottom:auto;font-size:12px}
   .row{padding-block:56px}.band{padding-block:56px}h2{font-size:26px}
   .facts .wrap{grid-template-columns:1fr 1fr;padding-inline:0}.facts dl>div,.facts dl>div:first-child{padding:16px}
