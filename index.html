@@ -93,12 +93,14 @@ langBtn.onclick=openAsk;
 document.getElementById('ask-x').onclick=function(){ask.close()};
 ask.onclick=function(e){var b=e.target.closest('[data-lang]');if(b)smooth(function(){remember(b.dataset.lang);ask.close()});else if(e.target===ask)ask.close()};
 ask.onclose=function(){remember(root.lang)};
+/* 改地址栏。嵌在预览窗口里时浏览器不允许，失败就跳过，不影响滚动和菜单 */
+function address(how,state,url){try{url?history[how](state,'',url):history[how](state,'');return true}catch(e){return false}}
 /* 侧边菜单（手机和平板）：点左上角按钮滑出；点旁边、按 Esc 或用手机的返回手势收起 */
 var side=document.getElementById('side'),sideBtn=document.getElementById('side-btn'),shade=document.getElementById('side-shade'),narrow=matchMedia('(max-width:991px)'),inHistory=false;
 function sideOpen(on,keep){
   if(on===root.classList.contains('side-on'))return;
   root.classList.toggle('side-on',on);side.classList.toggle('pf-m-expanded',on);sideBtn.classList.toggle('pf-m-collapse',on);sideBtn.setAttribute('aria-expanded',String(on));
-  if(on){topSync();dockOpen(false);history.pushState({side:1},'');inHistory=true}
+  if(on){topSync();dockOpen(false);inHistory=address('pushState',{side:1},'')}
   else if(inHistory){inHistory=false;if(!keep)history.back()}
 }
 sideBtn.onclick=function(){sideOpen(!root.classList.contains('side-on'))};
@@ -108,7 +110,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&root.classL
 narrow.addEventListener&&narrow.addEventListener('change',function(e){if(!e.matches)sideOpen(false)});
 side.onclick=function(e){
   var a=e.target.closest('a');if(!a)return;
-  if(a.hash){e.preventDefault();sideOpen(false,true);history.replaceState(null,'',a.hash);document.querySelector(a.hash).scrollIntoView()}else sideOpen(false);
+  if(a.hash){e.preventDefault();sideOpen(false,true);address('replaceState',null,a.hash);document.querySelector(a.hash).scrollIntoView()}else sideOpen(false);
 };
 /* 右下角药丸：点开菜单，选电话或邮件；点别处或按 Esc 收起 */
 var dock=document.getElementById('dock'),dockBtn=document.getElementById('dock-btn'),dockMenu=document.getElementById('dock-menu');
@@ -127,8 +129,8 @@ function topSync(){
 }
 addEventListener('scroll',function(){if(!queued){queued=true;requestAnimationFrame(topSync)}},{passive:true});
 addEventListener('resize',topSync);
-document.querySelectorAll('a[href="#top"]').forEach(function(a){a.onclick=function(e){e.preventDefault();history.replaceState(history.state,'',location.pathname+location.search);if(window.calmJump)calmJump(true);scrollTo(0,0)}});
-document.addEventListener('click',function(e){var a=e.target.closest('a[href^="#"]');if(a&&a.hash.length>1&&a.hash!=='#top'&&window.calmJump)calmJump(false)},true);
+document.querySelectorAll('a[href="#top"]').forEach(function(a){a.onclick=function(e){e.preventDefault();address('replaceState',history.state,location.pathname+location.search);if(window.calmJump)calmJump(true);scrollTo(0,0)}});
+document.addEventListener('click',function(e){var a=e.target.closest('a[href^="#"]');if(!a||a.hash.length<2||a.hash==='#top')return;if(window.calmJump)calmJump(false);if(!side.contains(a)){e.preventDefault();address('replaceState',history.state,a.hash);document.querySelector(a.hash).scrollIntoView()}},true);
 /* 搜索：只在本页里找，中英文都能搜，输入的内容不会发到别处 */
 var find=document.getElementById('find'),findBox=document.getElementById('find-box'),findIn=document.getElementById('find-in'),findOpen=document.getElementById('find-open'),findOut=document.getElementById('find-out'),findList=document.getElementById('find-list'),index=null,hits=[],active=-1;
 function words(el,l){
