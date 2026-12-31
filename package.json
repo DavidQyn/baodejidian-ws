@@ -7,7 +7,11 @@
   },
   "scripts": {
     "build": "bash tools/build.sh",
-    "check": "node tools/check.js _site"
+    "check": "node tools/guard.js && node tools/check.js dist",
+    "test": "npm run -s build && npm run -s check && node tests/site.mjs",
+    "test:browser": "node tests/site.mjs",
+    "test:pages": "bash tools/build.sh --split && node tests/pages.mjs",
+    "test:compare": "node tests/compare.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

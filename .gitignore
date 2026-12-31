@@ -1,6 +1,8 @@
-node_modules/
+node_modules
 dist/
 dist-split/
+preview/
 .gen/
+.venv/
 _shots/
 __pycache__/

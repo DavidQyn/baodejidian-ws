@@ -1,7 +1,7 @@
 // 新旧两份网站逐项对比。node tests/compare.mjs 旧目录 新目录 [gl]
-import {chrome,serve,wait} from './browser.mjs';import fs from 'node:fs';
-const [,,A,B,gl]=process.argv,sa=await serve(A,9551),sb=await serve(B,9552),b=await chrome();let bad=0;
-const both=async f=>{const o=[];for(const p of[9551,9552])o.push(await f(`http://127.0.0.1:${p}/`));return o};
+import {chrome,serve,wait,PORT} from './browser.mjs';import fs from 'node:fs';
+const [,,A,B,gl]=process.argv,sa=await serve(A,PORT+1),sb=await serve(B,PORT+2),b=await chrome();let bad=0;
+const both=async f=>{const o=[];for(const p of[PORT+1,PORT+2])o.push(await f(`http://127.0.0.1:${p}/`));return o};
 const ok=(n,x,y)=>{const same=JSON.stringify(x)===JSON.stringify(y);if(!same)bad++;console.log(same?'  same':'  DIFF',n,same?JSON.stringify(x).slice(0,110):JSON.stringify([x,y]).slice(0,400))};
 const diff=(x,y)=>b.run(`(async()=>{const px=async s=>{const i=new Image;i.src='data:image/png;base64,'+s;await i.decode();const c=new OffscreenCanvas(i.width,i.height).getContext('2d');c.drawImage(i,0,0);return c.getImageData(0,0,i.width,i.height).data};const[a,b]=[await px(${JSON.stringify(x)}),await px(${JSON.stringify(y)})];let n=0,m=0;for(let i=0;i<a.length;i+=4){const d=Math.max(Math.abs(a[i]-b[i]),Math.abs(a[i+1]-b[i+1]),Math.abs(a[i+2]-b[i+2]));if(d){n++;m=Math.max(m,d)}}return [n,m]})()`);
 /* 等画面不再变化才截图：软件模拟的显卡很慢 */
