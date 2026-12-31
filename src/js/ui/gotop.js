@@ -14,8 +14,10 @@ export function goTop(){
   if(seen>0){dockOpen(false);sideOpen(false,true);travel(0,Math.max(900,Math.min(1500,900+scrollY*.4)),function(e){model('ride',e)},function(ok){if(ok){model('snapHome');topSync()}else model('rideStop')},soft);return}
   rising=true;dockOpen(false);sideOpen(false,true);model('hold',true);
   var from=scrollY,time=Math.min(1050,700+from*.08),t0=0,shown=false,stop=false;
-  var outs=all('main>section:not(#hero)>.wrap,.facts>.wrap,.foot>.wrap,.stage .intro,.stage .pic,.stage .caps,#frame').map(function(el){
+  var outs=all('main>section:not(#hero)>.wrap,.facts>.wrap,.foot>.wrap,.stage .intro,.stage .pic,.stage .caps').map(function(el){
     return el.animate({opacity:[getComputedStyle(el).opacity,0]},{duration:420,easing:'cubic-bezier(.4,0,.6,1)',fill:'both'})});
+  /* 模型此刻看不到，但往上滚的途中可能露出一角：马上藏起来，直到首屏渐入时才出现 */
+  outs.push(document.getElementById('frame').animate({opacity:[0,0]},{duration:1,fill:'both'}));
   var pills=all('#totop,#dock').map(function(el){return el.animate({opacity:[getComputedStyle(el).opacity,0]},{duration:200,fill:'both'})});
   /* 电脑上首屏早就固定在原位，可以提前出现，不留空白；手机上等顶栏快到位 */
   var near=matchMedia('(max-width:767px)').matches?400:innerHeight*1.2;
@@ -30,7 +32,8 @@ export function goTop(){
   }
   function end(){
     stop=true;['wheel','touchstart'].forEach(function(n){removeEventListener(n,end)});
-    model('hold',false);if(!shown)outs.forEach(function(a){a.cancel()});topSync();pills.forEach(function(a){a.cancel()});rising=false;
+    model('hold',false);if(!shown)outs.forEach(function(a){ /* 中途被打断：从现在的深浅淡回来，不一下子跳出来 */
+      var el=a.effect.target,o=getComputedStyle(el).opacity;a.cancel();el.animate({opacity:[o,getComputedStyle(el).opacity]},{duration:320,easing:'cubic-bezier(.3,0,.2,1)'})});topSync();pills.forEach(function(a){a.cancel()});rising=false;
   }
   ['wheel','touchstart'].forEach(function(n){addEventListener(n,end,{passive:true})});
   requestAnimationFrame(function move(now){
