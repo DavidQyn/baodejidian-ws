@@ -11,8 +11,8 @@
   [-66,-33,0,33,66].forEach(function(x,i){add(x-2.5,-W/2+9,2,x+2.5,W/2-9,12,0,0,24+4*Math.abs(i-2),{holes:4,g:1})});
   [-78,-39,0,39,78].forEach(function(x){[-1,1].forEach(function(s){
     add(x-7,s>0?W/2:-W/2-9,3,x+7,s>0?W/2+9:-W/2,8,0,s*58,0,{lug:1})})});
-  var ctx=cv.getContext('2d'),hero=document.getElementById('hero'),stage=document.getElementById('stage'),slot=document.getElementById('slot'),intro=stage.querySelector('.intro'),pic=stage.querySelector('.pic'),caps=[].slice.call(stage.querySelectorAll('.cap')),note=stage.querySelector('.cap-note'),narrow=matchMedia('(max-width:767px)');
-  var cw,ch,vw,vh,bx,by,home,full,lift=0,track=1;
+  var ctx=cv.getContext('2d'),hero=document.getElementById('hero'),stage=document.getElementById('stage'),slot=document.getElementById('slot'),head=document.getElementById('top'),intro=stage.querySelector('.intro'),pic=stage.querySelector('.pic'),caps=[].slice.call(stage.querySelectorAll('.cap')),note=stage.querySelector('.cap-note'),narrow=matchMedia('(max-width:767px)');
+  var cw,ch,vw,vh,bx,by,home,full,lift=0,tuck=0,track=1;
   /* 量尺寸。框架有两个位置：home 是文字旁边的小图，full 是滚动展示时的大图 */
   function size(){
     var d=Math.min(devicePixelRatio||1,2),avail=stage.offsetHeight-lift;
@@ -21,6 +21,7 @@
     var a=cv.getBoundingClientRect(),r=slot.getBoundingClientRect();
     home=[r.left-a.left,r.top-a.top,r.width,r.height];
     full=narrow.matches?[0,ch*.06,cw,ch*.62]:[cw*.36,ch*.06,cw*.6,ch*.88];
+    tuck=-parseFloat(getComputedStyle(head).top)||0; /* 手机顶栏会先收起一行 */
     track=Math.max(1,hero.offsetHeight-stage.offsetHeight);
   }  function render(gs,turn,big){
     if(!cw)return;
@@ -98,7 +99,7 @@
     var dt=Math.min(.04,last?(now-last)/1000:.016),busy;last=now;
     if(stale){stale=false;size();size();collect()}
     if(still){S.x=want;Y.x=scrollY/1000}else{busy=S.move(want,dt);busy=Y.move(scrollY/1000,dt)||busy;busy=coast(dt)||busy}
-    var y=Y.x*1000,p=still?0:Math.max(0,Math.min(1,(y-lift)/track));
+    var y=Y.x*1000,p=still?0:Math.max(0,Math.min(1,(y-lift-tuck)/track));
     if(y<hero.offsetHeight){
       if(p>.6&&want){want=0;btn.setAttribute('aria-pressed','false')}
       var shut=1-part(p,.72,.9),gs=[part(p,.1,.32),part(p,.3,.48),part(p,.48,.64)].map(function(v){return Math.max(v*shut,S.x)});
