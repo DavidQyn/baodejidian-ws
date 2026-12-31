@@ -128,8 +128,8 @@ var rising=false;
 function goTop(){
   if(rising)return;
   var all=function(s){return [].slice.call(document.querySelectorAll(s))},bar=document.querySelector('.pf-v6-c-masthead'),
-    seen=document.getElementById('hero').getBoundingClientRect().bottom-bar.getBoundingClientRect().bottom;
-  if(!window.snapHome||!bar.animate||matchMedia('(prefers-reduced-motion:reduce)').matches||seen>innerHeight*.25){if(window.calmJump)calmJump(true);scrollTo(0,0);return}
+    seen=window.modelBottom?modelBottom()-bar.getBoundingClientRect().bottom:0; /* 模型最低的角离顶栏还有多远 */
+  if(!window.snapHome||!bar.animate||matchMedia('(prefers-reduced-motion:reduce)').matches||seen>0){if(window.calmJump)calmJump(true);scrollTo(0,0);return}
   rising=true;dockOpen(false);sideOpen(false,true);holdFrame(true);
   var from=scrollY,time=Math.min(1050,700+from*.08),t0=0,shown=false,stop=false;
   var outs=all('main>section:not(#hero)>.wrap,.facts>.wrap,.foot>.wrap,.stage .intro,.stage .pic,.stage .caps,#frame').map(function(el){
@@ -259,6 +259,6 @@ if('IntersectionObserver' in window){
 (function(){var had=null;try{had=localStorage.getItem('lang')}catch(e){}if(!had&&!/^(zh|en)/i.test(navigator.language||'zh'))openAsk()})();
 themeBtn.onclick=function(){smooth(flipTheme)};
 </script>
-<script src="frame.js?v=c7c07376"></script>
+<script src="frame.js?v=b7b55762"></script>
 </body>
 </html>

@@ -21,10 +21,27 @@
     cw=cv.clientWidth;ch=cv.clientHeight;if(cv.width!==Math.floor(cw*d)||cv.height!==Math.floor(ch*d)){cv.width=cw*d;cv.height=ch*d}ctx.setTransform(d,0,0,d,0,0);
     var a=cv.getBoundingClientRect(),r=slot.getBoundingClientRect();
     home=[r.left-a.left,r.top-a.top,r.width,r.height];
-    full=narrow.matches?[0,ch*.06,cw,ch*.62]:tall.matches?[cw*.06,ch*.02,cw*.88,ch*.68]:[cw*.36,ch*.06,cw*.6,ch*.88];
+    full=narrow.matches?[0,ch*.12,cw,ch*.62]:tall.matches?[cw*.06,ch*.07,cw*.88,ch*.68]:[cw*.36,ch*.06,cw*.6,ch*.88];
     tuck=-parseFloat(getComputedStyle(head).top)||0; /* 手机顶栏会先收起一行 */
     track=Math.max(1,hero.offsetHeight-stage.offsetHeight);
-  }  function render(gs,turn,big){
+    place();
+  }
+  /* 模型在滚动进度 p 时的样子 */
+  function poseAt(p){
+    var shut=1-part(p,.72,.9);
+    return{gs:[part(p,.1,.32),part(p,.3,.48),part(p,.48,.64)].map(function(v){return v*shut}),turn:part(p,0,.36)*.42+part(p,.3,.75)*.5+part(p,.66,1)*.34,big:part(p,0,.26)};
+  }
+  /* 说明文字在模型下面时，紧跟模型最低的那个角。前三句用同一高度，最后一句按合拢后的模型算 */
+  function place(){
+    var on=tall.matches&&cw,gap=narrow.matches?28:36,lows=on?[.27,.45,.63,.95].map(function(p){var q=poseAt(p);render(q.gs,q.turn,q.big,true);return low}):[],open=Math.max(lows[0],lows[1],lows[2]);
+    caps.forEach(function(c,i){
+      if(!on){c.style.top=c.style.bottom=c.style.marginTop='';return}
+      c.style.bottom='auto';c.style.marginTop=0;c.style.top=Math.min((i<3?open:lows[3])+gap,ch-c.offsetHeight-(narrow.matches?84:32))+'px';
+    });
+  }
+  /* 模型最低的角在窗口里的高度，用来判断还看不看得到模型 */
+  var low=0;window.modelBottom=function(){return cv.getBoundingClientRect().top+low};
+  function render(gs,turn,big,measure){
     if(!cw)return;
     var open=gs[0]*.6+gs[1]*.2+gs[2]*.2;bx=mix(home[0],full[0],big);by=mix(home[1],full[1],big);vw=mix(home[2],full[2],big);vh=mix(home[3],full[3],big);
     var yaw=VIEW.yaw+turn+drag.a,tilt=Math.max(.22,Math.min(1.02,mix(VIEW.tilt,.8,open)+drag.b));
@@ -33,6 +50,8 @@
     function P(x,y,z){var a=x*c-y*s,b=x*s+y*c,k=far/(far+b*ct-z*st);return[cx+a*scale*k,cy-(b*st+z*ct)*scale*k]}
     var eye=[-s*ct,-c*ct,st];
     var bs=parts.map(function(q){var b=q.b,d=q.d,open=gs[q.g||0];return{q:q,b:[b[0]+d[0]*open,b[1]+d[1]*open,b[2]+d[2]*open,b[3]+d[0]*open,b[4]+d[1]*open,b[5]+d[2]*open]}});
+    low=0;bs.forEach(function(o){var b=o.b;[b[0],b[3]].forEach(function(x){[b[1],b[4]].forEach(function(y){[b[2],b[5]].forEach(function(z){low=Math.max(low,P(x,y,z)[1])})})})});
+    if(measure)return;
     /* a 是否应先画：沿任一轴分开时，离眼睛远的先画 */
     function before(a,b){for(var i=2;i>=0;i--){
       if(a[i+3]<=b[i]+.01)return eye[i]>0;if(b[i+3]<=a[i]+.01)return eye[i]<0}return false}
@@ -132,9 +151,9 @@
     var p=still?0:nowP(),h=ease(H.x);
     if(y<hero.offsetHeight){
       if(p>.6&&want){want=0;btn.setAttribute('aria-pressed','false')}
-      var shut=1-part(p,.72,.9),gs=[part(p,.1,.32),part(p,.3,.48),part(p,.48,.64)].map(function(v){return Math.max(v*shut,S.x)});
+      var q=poseAt(p),gs=q.gs.map(function(v){return Math.max(v,S.x)});
       gs=gs.map(function(v){return v*(1-h)});
-      render(gs,(part(p,0,.36)*.42+part(p,.3,.75)*.5+part(p,.66,1)*.34)*(1-h),part(p,0,.26)*(1-h));
+      render(gs,q.turn*(1-h),q.big*(1-h));
       if(!still){
         var out=part(p,0,.13)*(1-part(h,.35,1)),cut=1-part(h,0,.4);
         if(!narrow.matches)show(intro,1-out,-out*70);else if(wasOut!==true)show(intro,1,0);
