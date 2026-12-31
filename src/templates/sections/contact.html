@@ -1,0 +1,2 @@
+<section class="band" id="contact"><div class="wrap duo"><div><h2>{{ t("contact.title") }}</h2><p>{{ t("contact.lead") }}</p><div class="acts">{{ ui.btn("pf-m-primary pf-m-display-lg", t("action.call_big"), tel) }}{{ ui.email_button("pf-m-secondary pf-m-display-lg") }}</div></div>
+{{ ui.dl([(t("field.phone"), phone()), (t("field.email"), mail_address()), (t("field.wechat"), wechat()), (t("field.address"), fact("address"))], "pf-m-horizontal") }}</div></section>

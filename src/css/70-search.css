@@ -1,0 +1,54 @@
+/* 搜索框：展开动画是 PatternFly 自带的；整个框固定在按钮位置向左展开，页头其他内容不移动 */
+#find{position:relative;width:37px;height:37px;flex:none}
+#find-box{position:absolute;z-index:2;inset:50% 0 auto auto;translate:0 -50%;width:min(24rem,calc(100vw - 76px));justify-content:flex-end;pointer-events:none}
+#find-box.pf-m-expanded,#find-open{pointer-events:auto}
+#find-box:not(.pf-m-expanded)>.pf-m-search-action{overflow:hidden}
+#find-box::before{content:"";position:absolute;inset:-6px 0 -6px -8px;background:var(--head);opacity:0;transition:opacity var(--pf-t--global--motion--duration--fade--default)}
+#find-box.pf-m-expanded::before{opacity:1}#find-box>*{position:relative}#find-box svg{display:block}
+#find-box .pf-v6-c-input-group__item{align-self:center}#side-btn svg{display:block}
+#find-in:focus-visible{outline:0}#find-in{min-width:0;width:100%;font-size:16px}
+#find-out{position:absolute;inset:calc(100% + 14px) 0 auto auto;width:min(28rem,calc(100vw - 32px));max-width:none;max-height:min(60dvh,30rem);overflow-y:auto;transform-origin:100% 0;transition:opacity var(--pf-t--global--motion--duration--md) var(--pf-t--global--motion--timing-function--decelerate),translate var(--pf-t--global--motion--duration--md) var(--pf-t--global--motion--timing-function--decelerate)}
+#find-out[hidden]{display:none}@starting-style{#find-out{opacity:0;translate:0 -8px}}
+#find-out .on{background:var(--pf-t--global--background--color--action--plain--hover)}
+#find-out :is(.pf-v6-c-menu__item-text,.pf-v6-c-menu__item-description){white-space:normal;overflow-wrap:anywhere}.no-hit{padding:8px 16px}
+#find-out b{color:var(--pf-t--global--text--color--brand--default)}
+@keyframes found{from{background:var(--pf-t--global--background--color--highlight--default,rgba(0,102,204,.16))}}.found:not(section){animation:found 1.6s ease-out}
+#totop{position:fixed;z-index:390;inset-inline-end:24px;inset-block-end:24px;translate:var(--beside,0) 0;transition:opacity var(--pf-t--global--motion--duration--md) var(--pf-t--global--motion--timing-function--default),translate var(--pf-t--global--motion--duration--lg) var(--pf-t--global--motion--timing-function--decelerate),visibility var(--pf-t--global--motion--duration--lg)}
+#totop.away{opacity:0;translate:var(--beside,0) 12px;visibility:hidden}
+#totop a{align-items:center;min-height:44px;padding-inline:18px;font-size:15px;box-shadow:var(--pf-t--global--box-shadow--md)}#totop svg{display:block}
+#dock{display:none}
+#side-page,#side-shade,#side-btn{display:none}
+@media(max-width:991px){
+  #side-btn{display:inline-flex}
+  /* 侧边栏的样子全部用 PatternFly Page sidebar 和 Nav 的默认值，这里只固定位置 */
+  #side-page{display:contents}
+  #side{position:fixed;z-index:460;top:var(--under,69px);bottom:0;left:0;max-width:85vw;overscroll-behavior:contain;visibility:hidden;margin:0;padding-bottom:calc(var(--pf-v6-c-page__sidebar--PaddingBlockEnd) + env(safe-area-inset-bottom));transition:transform var(--pf-v6-c-page__sidebar--TransitionDuration) var(--pf-v6-c-page__sidebar--TransitionTimingFunction),visibility var(--pf-v6-c-page__sidebar--TransitionDuration)}
+  #side.pf-m-expanded{visibility:visible}
+  #side-shade{display:block;position:fixed;inset:0;z-index:450;width:auto;height:auto;opacity:0;visibility:hidden;touch-action:none;transition:opacity var(--pf-t--global--motion--duration--lg) linear,visibility var(--pf-t--global--motion--duration--lg)}
+  .side-on #side-shade{opacity:1;visibility:visible}
+  #side-btn{--pf-v6-c-button--hamburger-icon--TransitionDuration:var(--pf-t--global--motion--duration--slide-in--default)}
+}
+@media(max-width:991px){.menu{display:none}.case{grid-template-columns:1fr;gap:24px}}
+@media(max-width:767px){
+  .wrap{padding-inline:16px}
+  :root{--bar:53px}.pf-v6-c-masthead{top:-59px;height:112px;padding:16px 16px 8px;row-gap:8px;align-content:start}
+  .pf-v6-c-masthead__brand{height:43px;padding-bottom:8px;border-bottom:1px solid var(--pf-t--global--border--color--default)}
+  .cta.cta{display:none}
+  .duo,.cols{grid-template-columns:1fr;gap:28px}.stage>.duo{grid-template-columns:1fr;gap:28px;height:auto;padding-block:40px 0}.hero::after{height:170vh}
+  .cap{top:auto;bottom:104px;width:auto;left:16px;right:16px;font-size:16px}.cap .big{margin-bottom:6px}.cap-note{top:16px;bottom:auto;font-size:12px}
+  .row{padding-block:56px}.band{padding-block:56px}h2{font-size:26px}
+  .facts .wrap{grid-template-columns:1fr 1fr;padding-inline:0}.facts dl>div,.facts dl>div:first-child{padding:16px}
+  .facts dl>div:nth-child(odd){border-inline-start:0}.facts dl>div:nth-child(n+3){border-top:1px solid var(--pf-t--global--border--color--default)}
+  #dock{display:block;position:fixed;z-index:400;inset-inline-end:16px;inset-block-end:calc(16px + env(safe-area-inset-bottom));transition:opacity var(--pf-t--global--motion--duration--md) var(--pf-t--global--motion--timing-function--default),translate var(--pf-t--global--motion--duration--lg) var(--pf-t--global--motion--timing-function--decelerate),visibility var(--pf-t--global--motion--duration--lg)}
+  #find-box{width:calc(100vw - 138px)}#find-out{right:-53px}
+  #totop{inset-inline-end:16px;inset-block-end:calc(16px + env(safe-area-inset-bottom))}
+  #totop a{background:var(--pf-t--global--background--color--primary--default);color:var(--pf-t--global--text--color--brand--default);--pf-v6-c-button__icon--Color:currentColor;outline:1px solid var(--pf-t--global--border--color--default);outline-offset:-1px}
+  #dock.away{opacity:0;translate:0 12px;visibility:hidden}
+  #dock-btn{align-items:center;min-height:44px;padding-inline:18px;font-size:15px}#dock-btn svg{display:block}
+  #dock-menu{position:absolute;inset:auto 0 calc(100% + 8px) auto;width:max-content;min-width:168px;transform-origin:100% 100%;transition:opacity var(--pf-t--global--motion--duration--md) var(--pf-t--global--motion--timing-function--decelerate),scale var(--pf-t--global--motion--duration--md) var(--pf-t--global--motion--timing-function--decelerate)}
+  #dock-menu[hidden]{display:none}#dock-menu .pf-v6-c-menu__item-main{align-items:center}#dock-menu svg{display:block}
+  @starting-style{#dock-menu{opacity:0;scale:.95}}
+  .foot{padding-bottom:88px}
+}
+@media print{main *{opacity:1!important;transform:none!important}}
+@media(prefers-reduced-motion:reduce){.hero::after{display:none}html{scroll-behavior:auto}*,*::before,*::after,::backdrop{transition:none!important;animation:none!important}}

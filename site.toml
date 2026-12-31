@@ -1,0 +1,7 @@
+# 网站结构：有哪些页面、每页的标题
+address = ""   # 正式网址，例如 https://example.com/ ；填了才输出 hreflang
+[pages.home]
+path = ""
+template = "pages/home.html"
+title = { zh = "宝德机电", en = "Baode Electromechanical" }
+description = { zh = "宝德机电：图纸到，外框成。来图加工新能源汽车电池包金属外框架。", en = "Baode: metal outer frames for EV battery packs, made to your drawings." }

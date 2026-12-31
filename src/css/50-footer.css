@@ -1,0 +1,16 @@
+/* 底栏：四栏，三栏链接加一栏公司信息，下面一条细线和版权行。间距全用 PatternFly 变量 */
+.foot{background:var(--pf-t--global--background--color--secondary--default);border-top:1px solid var(--pf-t--global--border--color--default);padding-block:var(--pf-t--global--spacer--2xl) var(--pf-t--global--spacer--lg);font-size:var(--pf-t--global--font--size--body--sm);color:var(--pf-t--global--text--color--subtle);line-height:1.5}
+.foot ul{list-style:none;margin:0;padding:0;display:grid;gap:var(--pf-t--global--spacer--xs);justify-items:start}
+.foot-t{margin:0 0 var(--pf-t--global--spacer--sm)}.foot-t,.foot-name{font-family:var(--pf-t--global--font--family--heading);font-weight:500;color:var(--pf-t--global--text--color--regular)}
+.wx{border:0;padding:0;background:none;font:inherit;color:inherit;cursor:pointer;user-select:text;-webkit-user-select:text;text-align:start}.wx-do{margin-inline-start:.4em;color:var(--pf-t--global--text--color--link--default)}.wx:hover .wx-do{text-decoration:underline;text-underline-offset:.2em}
+.foot a,.foot button{color:inherit;text-decoration:none}.foot button{border:0;padding:0;background:none;font:inherit;cursor:pointer}
+.foot a:hover,.foot button:hover{text-decoration:underline;text-underline-offset:.2em}
+.foot .foot-name{display:inline-flex;align-items:center;gap:var(--pf-t--global--spacer--sm);color:var(--pf-t--global--text--color--regular)}.foot .foot-name:hover{text-decoration:none;color:var(--pf-t--global--text--color--link--hover)}
+.foot p:not(.foot-t){margin:var(--pf-t--global--spacer--sm) 0 var(--pf-t--global--spacer--md)}.foot address{font-style:normal;line-height:1.9}
+.foot .mark{color:var(--pf-t--global--color--brand--default)}
+.foot-end{display:flex;flex-wrap:wrap;gap:var(--pf-t--global--spacer--xs) var(--pf-t--global--spacer--lg);margin-top:var(--pf-t--global--spacer--xl);padding-top:var(--pf-t--global--spacer--md);background:linear-gradient(var(--pf-t--global--border--color--default) 0 0) 0 0/100% 1px no-repeat}
+@media(min-width:992px){.foot-end{background-size:calc(75% - 4px) 1px}}
+dialog.pf-v6-c-modal-box{position:fixed;inset:0;margin:auto;height:fit-content;padding:0;color:inherit}
+dialog.pf-v6-c-modal-box:not([open]){display:none}
+dialog::backdrop{background:rgba(3,3,3,.55)}
+#ask-t{margin:0}

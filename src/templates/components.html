@@ -1,0 +1,15 @@
+{#- 可复用的小零件。每个零件只管自己的标记，文字从外面传进来 -#}
+{%- set B = "pf-v6-c-button" -%}
+{%- set D = "pf-v6-c-description-list" -%}
+{%- set S = "pf-v6-c-progress-stepper" -%}
+{%- macro btn(kind, label, href) -%}<a class="{{ B }} {{ kind }}" href="{{ href }}"><span class="{{ B }}__text">{{ label }}</span></a>{%- endmacro -%}
+{%- macro email_button(kind) -%}{% if email %}{{ mail(' class="' ~ B ~ ' ' ~ kind ~ '"', "action.email_button") }}{% else %}<span class="{{ B }} {{ kind }}"><span class="{{ B }}__text">{{ fact("email") }}</span></span>{% endif %}{%- endmacro -%}
+{%- macro link(href, label) -%}<li class="pf-v6-c-nav__item"><a class="pf-v6-c-nav__link" href="{{ href }}"><span class="pf-v6-c-nav__link-text">{{ label }}</span></a></li>{%- endmacro -%}
+{%- macro nav(id) -%}{{ link(home ~ "#" ~ id, t(id ~ ".title")) }}{%- endmacro -%}
+{%- macro group(id, title, items) -%}<section class="pf-v6-c-nav__section" aria-labelledby="{{ id }}"><h2 class="pf-v6-c-nav__section-title" id="{{ id }}">{{ title }}</h2><ul class="pf-v6-c-nav__list" role="list">{{ items }}</ul></section>{%- endmacro -%}
+{%- macro step(n, key) -%}<li class="{{ S }}__step pf-m-info" role="listitem"><div class="{{ S }}__step-connector"><span class="{{ S }}__step-icon">{{ n }}</span></div><div class="{{ S }}__step-main"><div class="{{ S }}__step-title">{{ t(key) }}</div><div class="{{ S }}__step-description">{{ t(key ~ "_text") }}</div></div></li>{%- endmacro -%}
+{%- macro item(name, value) -%}<div class="{{ D }}__group"><dt class="{{ D }}__term"><span class="{{ D }}__text">{{ name }}</span></dt><dd class="{{ D }}__description"><div class="{{ D }}__text">{{ value }}</div></dd></div>{%- endmacro -%}
+{%- macro dl(rows, cls) -%}<dl class="{{ D }} {{ cls }}">{% for name, value in rows %}{{ item(name, value) }}{% endfor %}</dl>{%- endmacro -%}
+{%- macro row(name, value) -%}<tr class="pf-v6-c-table__tr" role="row"><th class="pf-v6-c-table__th" scope="row">{{ name }}</th><td class="pf-v6-c-table__td" role="cell">{{ value }}</td></tr>{%- endmacro -%}
+{%- macro section(id) -%}<section class="row" id="{{ id }}"><div class="wrap cols"><div class="side"><h2>{{ t(id ~ ".title") }}</h2><p class="soft">{{ t(id ~ ".lead") }}</p></div><div class="main">{{ caller() | trim }}</div></div></section>{%- endmacro -%}
+{%- macro opt(code, label) -%}<li class="pf-v6-c-menu__list-item" role="none"><button type="button" class="pf-v6-c-menu__item keep" role="menuitemradio" lang="{{ code }}" data-lang="{{ code }}"><span class="pf-v6-c-menu__item-main"><span class="pf-v6-c-menu__item-text">{{ label }}</span><span class="pf-v6-c-menu__item-select-icon">{{ icon("check") }}</span></span></button></li>{%- endmacro -%}

@@ -1,0 +1,17 @@
+/* 顶栏：尺寸和排法。电脑一行；手机两行，往下滚时名字那行收上去，只留按钮那行 */
+:root{--bar:69px;--head:var(--pf-t--global--background--color--secondary--default)}
+.pf-v6-c-masthead{position:sticky;top:0;z-index:500;height:var(--bar);padding:16px max(24px,calc((100% - 1200px)/2));background:var(--head)}
+.pf-v6-c-masthead__brand{padding:0;border:0;align-items:center}
+.pf-v6-c-masthead .pf-v6-c-button.pf-m-plain{min-width:37px;height:37px;justify-content:center;align-items:center}.pf-v6-c-masthead svg{display:block}
+@media(min-width:992px){.pf-v6-c-masthead__toggle{display:none}}
+.logo{display:flex;align-items:center;gap:10px;height:37px;text-decoration:none;white-space:nowrap;font:600 18px/1 var(--pf-t--global--font--family--heading);color:var(--pf-t--global--text--color--regular)}.logo .mark{flex:none;color:var(--pf-t--global--color--brand--default)}
+.top{display:flex;align-items:center;justify-content:flex-end;gap:16px;width:100%}.menu{margin-inline:32px auto}
+.tools{display:flex;align-items:center;gap:16px}.tools .pf-v6-c-button{white-space:nowrap;align-items:center}.tools svg{display:block}#lang svg{translate:0 .02em}html:lang(zh) #lang svg{translate:0 -.06em}
+html{color-scheme:light}html.pf-v6-theme-dark{color-scheme:dark}
+#theme .sun,.pf-v6-theme-dark #theme .moon{display:none}.pf-v6-theme-dark #theme .sun{display:block}
+h2{font:600 32px/1.25 var(--pf-t--global--font--family--heading);margin:0}
+h3{font:600 22px/1.35 var(--pf-t--global--font--family--heading)}
+p{margin:0}.soft{color:var(--pf-t--global--text--color--subtle)}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px;align-items:center}
+.hero{--avail:calc(100vh - var(--bar));background:var(--pf-t--global--background--color--secondary--default)}
+@supports(height:1svh){.hero{--avail:calc(100svh - var(--bar))}}

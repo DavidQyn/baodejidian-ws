@@ -1,0 +1,28 @@
+/* 本站自己的样式，只补 PatternFly 没有的部分
+   字体：苹果设备（html 上有 apple 类）用系统自带的苹果字体（-apple-system，不下载、不分发字体文件）；
+   其他设备用 Red Hat 字体（SIL OFL 1.1，免费商用，授权文本在 fonts/OFL.txt）；中文用各系统自带的中文字体 */
+@font-face{font-family:"Red Hat Text";src:url(fonts/RedHatTextVF.woff2) format("woff2");font-weight:300 700;font-display:swap;unicode-range:U+0000-024F,U+2000-206F,U+20A0-20BF,U+2122}
+@font-face{font-family:"Red Hat Display";src:url(fonts/RedHatDisplayVF.woff2) format("woff2");font-weight:300 900;font-display:swap;unicode-range:U+0000-024F,U+2000-206F,U+20A0-20BF,U+2122}
+:root{
+  --pf-t--global--font--family--body:"Red Hat Text","PingFang SC","Noto Sans SC","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+  --pf-t--global--font--family--heading:"Red Hat Display","PingFang SC","Noto Sans SC","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+}
+/* 全站的缓动：开始慢、中间快、结尾慢慢停下 */
+:root{
+  --pf-t--global--motion--timing-function--default:cubic-bezier(.5,0,.1,1);--pf-t--global--motion--timing-function--decelerate:cubic-bezier(.4,0,.05,1);--pf-t--global--motion--timing-function--accelerate:cubic-bezier(.5,0,.2,1);
+  --pf-t--global--motion--duration--md:280ms;--pf-t--global--motion--duration--lg:480ms;--pf-t--global--motion--duration--xl:620ms;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;font:400 16px/1.6 var(--pf-t--global--font--family--body);color:var(--pf-t--global--text--color--regular);-webkit-text-size-adjust:100%}
+button{font-family:inherit}
+/* 浏览器默认样式归零（PatternFly 的 base 里也这样做） */
+table{border-collapse:collapse;border-spacing:0;width:100%}th{text-align:start}.pf-v6-c-menu__item{width:100%;text-align:start}
+ol,ul,dl,dd,h3{margin:0;padding:0;list-style:none}canvas,svg{vertical-align:middle}
+dd a{color:var(--pf-t--global--text--color--link--default)}
+h1,.lead,.soft{text-wrap:pretty}h1{text-wrap:balance}
+html.apple{--pf-t--global--font--family--body:-apple-system,"PingFang SC",sans-serif;--pf-t--global--font--family--heading:-apple-system,"PingFang SC",sans-serif}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+html:lang(zh) [lang=en]:not(.keep),html[lang=en] [lang=zh-CN]:not(.keep){display:none}
+body{background:var(--pf-t--global--background--color--primary--default)}
+mark{background:var(--pf-t--global--color--nonstatus--yellow--default);color:var(--pf-t--global--text--color--nonstatus--on-yellow--default);padding:0 .35em;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.wrap{width:100%;max-width:1248px;margin-inline:auto;padding-inline:24px}

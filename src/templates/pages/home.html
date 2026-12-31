@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block main %}
+{% include "sections/hero.html" %}
+{% include "sections/facts.html" %}
+{% include "sections/work.html" %}
+{% include "sections/scope.html" %}
+{% include "sections/order.html" %}
+{% include "sections/contact.html" %}
+{% endblock %}
+{% block scripts %}<script src="{{ asset("stage.js") }}"></script>{% endblock %}

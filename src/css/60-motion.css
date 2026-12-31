@@ -1,0 +1,8 @@
+/* 动画：时长和缓动用 PatternFly 的动画变量。出现时先快后慢，离开更短 */
+::view-transition-old(root),::view-transition-new(root){animation-duration:var(--pf-t--global--motion--duration--lg);animation-timing-function:var(--pf-t--global--motion--timing-function--default)}
+dialog.pf-v6-c-modal-box{opacity:0;translate:0 12px;transition:opacity var(--pf-t--global--motion--duration--md) var(--pf-t--global--motion--timing-function--accelerate),translate var(--pf-t--global--motion--duration--md) var(--pf-t--global--motion--timing-function--accelerate),display var(--pf-t--global--motion--duration--md) allow-discrete,overlay var(--pf-t--global--motion--duration--md) allow-discrete}
+dialog.pf-v6-c-modal-box[open]{opacity:1;translate:none;transition-duration:var(--pf-t--global--motion--duration--lg);transition-timing-function:var(--pf-t--global--motion--timing-function--decelerate)}
+dialog::backdrop{opacity:0;transition:opacity var(--pf-t--global--motion--duration--md) linear,display var(--pf-t--global--motion--duration--md) allow-discrete,overlay var(--pf-t--global--motion--duration--md) allow-discrete}
+dialog[open]::backdrop{opacity:1}
+@starting-style{dialog.pf-v6-c-modal-box[open]{opacity:0;translate:0 12px}dialog[open]::backdrop{opacity:0}}
+.swapping dialog.pf-v6-c-modal-box,.swapping dialog::backdrop{transition:none}

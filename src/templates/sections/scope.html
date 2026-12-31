@@ -1,0 +1,3 @@
+{% call ui.section("scope") %}
+<table class="pf-v6-c-table" role="grid" aria-label="接单范围 / Capabilities"><tbody class="pf-v6-c-table__tbody" role="rowgroup">{{ ui.row(t("scope.processes"), fact("processes")) }}{{ ui.row(t("scope.materials"), fact("materials")) }}{{ ui.row(t("scope.max_size"), fact("max_size")) }}{{ ui.row(t("scope.min_order"), fact("min_order")) }}{{ ui.row(t("scope.lead_time"), fact("lead_time")) }}</tbody></table>
+{% endcall %}

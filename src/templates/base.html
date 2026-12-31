@@ -1,0 +1,28 @@
+{%- import "components.html" as ui with context -%}
+<!DOCTYPE html>
+<html lang="{{ html_lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ title }}</title>
+<meta name="description" content="{{ description }}">
+{% if alternates %}{% for code, url in alternates %}<link rel="alternate" hreflang="{{ code }}" href="{{ url }}">
+{% endfor %}{% endif -%}
+<link rel="icon" href="{{ assets }}favicon.svg" type="image/svg+xml">
+<script>{{ head_js }}</script>
+<link rel="stylesheet" href="{{ asset("patternfly.css") }}">
+<link rel="stylesheet" href="{{ asset("site.css") }}">
+</head>
+<body>
+{% include "partials/header.html" %}
+{% include "partials/side.html" %}
+<main>
+{% block main %}{% endblock %}
+</main>
+{% include "partials/footer.html" %}
+{% include "partials/float.html" %}
+{% include "partials/language.html" %}
+<script src="{{ asset("ui.js") }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,6 @@
+node_modules/
+dist/
+dist-split/
+.gen/
+_shots/
+__pycache__/

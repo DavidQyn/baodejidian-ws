@@ -1,0 +1,48 @@
+# 首页的文字
+[work]
+lead = { zh = "我们长期在做的产品。", en = "What we make on an ongoing basis." }
+name = { zh = "新能源汽车电池包外框架", en = "EV battery pack frames" }
+text = { zh = "电池包的金属外框架，由边框、横梁和底板等部分组成。按客户提供的图纸生产。", en = "The metal outer frame of a battery pack, made up of side rails, cross members and a base plate. Built to the customer’s drawings." }
+note = { zh = "图为结构示意，不是客户产品。", en = "Illustration only, not a customer product." }
+
+[scope]
+lead = { zh = "发图前可以先对照一下。", en = "Check these before you send drawings." }
+processes = { zh = "加工工艺", en = "Processes" }
+materials = { zh = "材料", en = "Materials" }
+max_size = { zh = "最大尺寸", en = "Maximum size" }
+min_order = { zh = "起订量", en = "Minimum order" }
+lead_time = { zh = "交期", en = "Lead time" }
+
+[order]
+lead = { zh = "从图纸到交货，分三步。", en = "Three steps from drawing to delivery." }
+step1 = { zh = "发图纸", en = "Send drawings" }
+step1_text = { zh = "附上数量、材料要求和交期。", en = "Include quantity, material and delivery date." }
+step2 = { zh = "确认报价", en = "Agree the quote" }
+step2_text = { zh = "我们看图报价，和你确认细节。", en = "We review the drawings, quote and settle the details." }
+step3 = { zh = "生产交货", en = "Production" }
+step3_text = { zh = "按确认的图纸生产，完成后交货。", en = "We build to the agreed drawings and deliver." }
+
+[hero]
+kicker = { zh = "新能源汽车电池包外框架代工", en = "EV battery pack frame manufacturing" }
+title = { zh = "图纸到，外框成", en = "Your drawing. Our frame." }
+lead = { zh = "按你的图纸，加工新能源汽车电池包的金属外框架。这是我们长期在做的代工项目。", en = "We make metal outer frames for EV battery packs to your drawings, as long-running contract work." }
+drag = { zh = "按住拖动，可以转着看", en = "Drag to rotate" }
+open = { zh = "拆开 / 合上", en = "Take apart / assemble" }
+rails_title = { zh = "边框", en = "Side rails" }
+rails = { zh = "围住四周，撑起整个外框。", en = "They close off all four sides and hold the shape." }
+members_title = { zh = "横梁", en = "Cross members" }
+members = { zh = "横跨中间，连起两侧边框。", en = "They span the middle and tie the two sides together." }
+plate_title = { zh = "底板", en = "Base plate" }
+plate = { zh = "托住底面。", en = "It closes the underside." }
+done_title = { zh = "从图纸，到成品", en = "From drawing to finished frame" }
+done = { zh = "尺寸和要求，都以你确认的图纸为准。", en = "The drawing you approve sets the size and the spec." }
+note = { zh = "结构示意，不是客户产品", en = "Illustration only, not a customer product" }
+
+[facts]
+how = { zh = "合作方式", en = "How we work" }
+how_value = { zh = "来图加工", en = "To your drawings" }
+long = { zh = "长期项目", en = "Long-running work" }
+long_value = { zh = "电池包外框架", en = "Battery pack frames" }
+industry = { zh = "应用领域", en = "Industry" }
+industry_value = { zh = "新能源汽车", en = "Electric vehicles" }
+quotes = { zh = "询价电话", en = "Quotes" }

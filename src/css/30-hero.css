@@ -1,0 +1,22 @@
+/* 首屏：stage 停在屏幕上，下面多出来的一段用来“滚着看” */
+.stage{--lift:0px;position:sticky;top:calc(var(--bar) - var(--lift));height:calc(var(--avail) + var(--lift));overflow:clip}
+.hero::after{content:"";display:block;height:210vh}
+.stage>.duo{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:24px;position:relative;z-index:1;height:100%;padding-block:32px;pointer-events:none;min-height:min-content}.stage .intro>*,.stage #open{pointer-events:auto}.intro,.stage .pic{will-change:transform,opacity}
+#slot{aspect-ratio:10/7.4}@media(min-width:768px){#slot{max-height:calc(var(--avail) - 140px)}}
+.caps{position:absolute;z-index:1;left:0;right:0;bottom:0;height:var(--avail);pointer-events:none}
+.cap{position:absolute;top:50%;width:min(34%,400px);margin-top:-80px;visibility:hidden;font-size:18px;color:var(--pf-t--global--text--color--subtle)}
+.cap .big{font:700 clamp(32px,4vw,52px)/1.15 var(--pf-t--global--font--family--heading);color:var(--pf-t--global--text--color--regular);margin-bottom:12px;text-wrap:balance}
+.cap-note{position:absolute;bottom:24px;visibility:hidden;font-size:14px;color:var(--pf-t--global--text--color--subtle)}
+/* 接近正方形或竖着的窗口：文字居中放上面，模型放大放下面 */
+@media(min-width:768px) and (max-aspect-ratio:5/4){
+  .stage>.duo{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:8px;justify-items:center;text-align:center;padding-block:clamp(24px,6vh,72px) 24px}
+  .stage .intro h1{font-size:clamp(44px,6vw,72px)}.lead{margin-inline:auto;text-wrap:balance}.stage .acts{justify-content:center;margin-top:24px}
+  .stage .pic{align-self:stretch;width:100%;display:flex;flex-direction:column;align-items:center}#slot#slot{flex:1;width:min(100%,900px);aspect-ratio:auto;max-height:none;min-height:0}
+  .cap{top:auto;bottom:72px;width:min(60%,480px)}
+}
+.plan>rect,.plan>circle{stroke-dasharray:1;stroke-dashoffset:var(--draw,0)}
+.kicker{font-weight:600;color:var(--pf-t--global--text--color--brand--default);margin-bottom:12px}
+.hero h1{font:700 clamp(40px,4.6vw,64px)/1.15 var(--pf-t--global--font--family--heading);margin:0 0 16px}
+.lead{font-size:18px;line-height:1.65;max-width:34em}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.pic{text-align:center}#frame{position:absolute;left:0;bottom:0;width:100%;height:var(--avail);cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}#frame.held{cursor:grabbing}.hint{font-size:14px}

@@ -1,0 +1,48 @@
+# 每一页都会用到的文字：公司名、菜单、按钮、页脚、联系栏
+[brand]
+short = { zh = "宝德机电", en = "Baode" }
+full = { zh = "宝德机电", en = "Baode Electromechanical" }
+about = { zh = "来图代工，长期做新能源汽车电池包的金属外框架。", en = "Contract manufacturing to your drawings, with long-running work in EV battery pack metal frames." }
+
+[work]
+title = { zh = "代工项目", en = "Work" }
+
+[scope]
+title = { zh = "接单范围", en = "Capabilities" }
+
+[order]
+title = { zh = "下单流程", en = "Ordering" }
+
+[contact]
+title = { zh = "发图询价", en = "Get a quote" }
+lead = { zh = "有图纸，就可以开始谈。打电话或发邮件，告诉我们你要做什么。", en = "If you have a drawing, we can start talking. Call or email and tell us what you need made." }
+
+[action]
+language = { zh = "简体中文", en = "English" }
+contact = { zh = "联系", en = "Contact" }
+call = { zh = "拨打电话", en = "Call us" }
+call_short = { zh = "拨打电话", en = "Call" }
+call_big = { zh = "一键拨号", en = "Call us" }
+copy = { zh = "复制", en = "Copy" }
+search = { zh = "搜索本页", en = "Search this page" }
+switch_language = { zh = "切换语言", en = "Change language" }
+switch_theme = { zh = "切换深浅色", en = "Switch light or dark" }
+contact_us = { zh = "联系我们", en = "Contact" }
+top = { zh = "回到顶部", en = "Back to top" }
+email = { zh = "发邮件", en = "Email" }
+email_button = { zh = "发邮件", en = "Email us" }
+send_email = { zh = "发送邮件", en = "Send an email" }
+see_scope = { zh = "查看接单范围", en = "See capabilities" }
+
+[foot]
+pages = { zh = "页面", en = "Pages" }
+display = { zh = "显示", en = "Display" }
+
+[menu]
+here = { zh = "网站内容", en = "On this site" }
+
+[field]
+wechat = { zh = "微信", en = "WeChat" }
+phone = { zh = "电话", en = "Phone" }
+email = { zh = "邮箱", en = "Email" }
+address = { zh = "地址", en = "Address" }

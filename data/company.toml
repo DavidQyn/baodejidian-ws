@@ -1,0 +1,33 @@
+# 公司资料：只改这一个文件。引号里留空，网页上会显示黄色“待填”。
+# zh = 中文，en = 英文；两种语言一样的（电话、微信、邮箱）只写 value。
+[phone]
+value = "+86 139 6170 6625"
+[wechat]
+value = "13961706625"
+[email]
+value = ""
+ask = { zh = "邮箱", en = "email" }
+[address]
+zh = ""
+en = ""
+ask = { zh = "地址", en = "address" }
+[processes]
+zh = ""
+en = ""
+ask = { zh = "有哪些工序", en = "which processes" }
+[materials]
+zh = ""
+en = ""
+ask = { zh = "用什么材料", en = "which materials" }
+[max_size]
+zh = ""
+en = ""
+ask = { zh = "能做多大", en = "largest part" }
+[min_order]
+zh = ""
+en = ""
+ask = { zh = "最少多少件", en = "smallest quantity" }
+[lead_time]
+zh = ""
+en = ""
+ask = { zh = "一般多少天", en = "typical number of days" }

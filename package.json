@@ -1,0 +1,21 @@
+{
+  "name": "baodejidian-ws",
+  "private": true,
+  "description": "宝德机电网站的构建和检查工具，只在电脑和 CI 上用，不进网页",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "bash tools/build.sh",
+    "check": "node tools/check.js _site"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@patternfly/patternfly": "6.7.0",
+    "clean-css": "5.3.3",
+    "html-validate": "11.30.0",
+    "playwright": "1.66.1",
+    "purgecss": "9.1.0",
+    "esbuild": "0.28.2"
+  }
+}

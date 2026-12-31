@@ -1,0 +1,11 @@
+# 脚本里用到的文字：按钮提示、搜索结果、复制提示
+title = { zh = "宝德机电", en = "Baode Electromechanical" }
+pick_language = { zh = "选择语言", en = "Choose a language" }
+to_light = { zh = "切换到浅色", en = "Switch to light mode" }
+to_dark = { zh = "切换到深色", en = "Switch to dark mode" }
+menu = { zh = "菜单", en = "Menu" }
+search = { zh = "搜索本站", en = "Search this site" }
+search_close = { zh = "关闭搜索", en = "Close search" }
+no_match = { zh = "没有找到，可以直接问我们：", en = "No match. You can ask us directly:" }
+copied = { zh = "已复制", en = "Copied" }
+copy_by_hand = { zh = "请长按号码复制", en = "Press and hold to copy" }

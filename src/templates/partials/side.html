@@ -1,0 +1,5 @@
+<div class="pf-v6-c-backdrop" id="side-shade"></div>
+<div class="pf-v6-c-page" id="side-page"><aside class="pf-v6-c-page__sidebar" id="side"><div class="pf-v6-c-page__sidebar-main"><div class="pf-v6-c-page__sidebar-body pf-m-page-insets"><nav class="pf-v6-c-nav" aria-label="网站菜单 / Site menu">
+{{ ui.group("g1", t("menu.here"), ui.nav("work") ~ ui.nav("scope") ~ ui.nav("order")) }}
+{{ ui.group("g2", t("action.contact_us"), ui.nav("contact") ~ ui.link(tel, t("action.call_short")) ~ (ui.link(mailto, t("action.email")) if email else "")) }}
+</nav></div></div></aside></div>
