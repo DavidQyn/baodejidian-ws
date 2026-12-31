@@ -11,14 +11,136 @@
   [-66,-33,0,33,66].forEach(function(x,i){add(x-2.5,-W/2+9,2,x+2.5,W/2-9,12,0,0,24+4*Math.abs(i-2),{holes:4,g:1})});
   [-78,-39,0,39,78].forEach(function(x){[-1,1].forEach(function(s){
     add(x-7,s>0?W/2:-W/2-9,3,x+7,s>0?W/2+9:-W/2,8,0,s*58,0,{lug:1})})});
-  var ctx=cv.getContext('2d'),hero=document.getElementById('hero'),stage=document.getElementById('stage'),slot=document.getElementById('slot'),head=document.getElementById('top'),intro=stage.querySelector('.intro'),pic=stage.querySelector('.pic'),caps=[].slice.call(stage.querySelectorAll('.cap')),note=stage.querySelector('.cap-note'),narrow=matchMedia('(max-width:767px)'),tall=matchMedia('(max-width:767px),(max-aspect-ratio:5/4)');
+  /* 用显卡逐像素算金属：摄影棚式的环境反射（顶上和两侧的柔光灯箱、地面反光）、一盏点光源、拉丝纹和倒圆的棱边。
+     灯不动、模型转，所以转动时反光会在表面上滑过。显卡不支持时返回空，改用下面的平面画法 */
+  function metal(cv,parts){
+    var gl=cv.getContext('webgl2',{alpha:true,antialias:true,failIfMajorPerformanceCaveat:!window.softGL});if(!gl)return null;
+    /* 没有真正的显卡、靠处理器模拟时会很卡，也改用平面画法 */
+    var info=gl.getExtension('WEBGL_debug_renderer_info'),name=String(gl.getParameter(info?info.UNMASKED_RENDERER_WEBGL:gl.RENDERER));
+    if(!window.softGL&&/swiftshader|llvmpipe|softpipe|software|basic render/i.test(name))return false;
+    var pos=[],nor=[],cen=[],hal=[],dis=[],kin=[];
+    function vert(p,n,c,h,d,k){pos.push(p[0],p[1],p[2]);nor.push(n[0],n[1],n[2]);cen.push(c[0],c[1],c[2]);hal.push(h[0],h[1],h[2]);dis.push(d[0],d[1],d[2]);kin.push(k[0],k[1])}
+    parts.forEach(function(q){
+      var b=q.b,g=q.g||0,c=[(b[0]+b[3])/2,(b[1]+b[4])/2,(b[2]+b[5])/2],h=[(b[3]-b[0])/2,(b[4]-b[1])/2,(b[5]-b[2])/2];
+      for(var x=0;x<3;x++)[-1,1].forEach(function(s){
+        var u=(x+1)%3,v=(x+2)%3,n=[0,0,0];n[x]=s;
+        [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]].forEach(function(e){var p=c.slice();p[x]+=s*h[x];p[u]+=e[0]*h[u];p[v]+=e[1]*h[v];vert(p,n,c,h,q.d,[g,q.ribs?1:0])});
+      });
+      function hole(x,y,r){[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]].forEach(function(e){vert([x+e[0]*r,y+e[1]*r,b[5]+.1],[e[0],e[1],1],[x,y,b[5]],[r,r,1],q.d,[g,2])})}
+      if(q.lug)hole(c[0],c[1],2.9);
+      if(q.holes)for(var j=0;j<q.holes;j++){var t=(j+.5)/q.holes;h[0]>h[1]?hole(mix(b[0],b[3],t),c[1],1.8):hole(c[0],mix(b[1],b[4],t),1.5)}
+    });
+    var VS=`#version 300 es
+precision highp float;
+in vec3 pos,nor,cen,hal,dis;in vec2 kin;
+uniform vec4 rot;uniform vec3 open;uniform vec4 fit;uniform vec2 view;
+out vec3 vP,vL,vH,vN,vW;flat out float vK;
+vec3 turn(vec3 p){float a=p.x*rot.x-p.y*rot.y,b=p.x*rot.y+p.y*rot.x;return vec3(a,b*rot.w+p.z*rot.z,p.z*rot.w-b*rot.z);}
+void main(){
+  float o=kin.x<.5?open.x:kin.x<1.5?open.y:open.z;
+  vec3 v=turn(pos+dis*o);vP=v;vL=pos-cen;vH=hal;vN=nor;vW=pos;vK=kin.y;
+  float w=1.-v.z/900.;
+  gl_Position=vec4((fit.x/view.x*2.-1.)*w+v.x*fit.z*2./view.x,(1.-fit.y/view.y*2.)*w+v.y*fit.z*2./view.y,-v.z/600.*w,w);
+}`;
+    var FS=`#version 300 es
+precision highp float;
+in vec3 vP,vL,vH,vN,vW;flat in float vK;out vec4 frag;
+uniform vec4 rot;uniform vec3 open;uniform float day;
+vec3 turn(vec3 p){float a=p.x*rot.x-p.y*rot.y,b=p.x*rot.y+p.y*rot.x;return vec3(a,b*rot.w+p.z*rot.z,p.z*rot.w-b*rot.z);}
+float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+/* 柔光灯箱：方向 n，横竖轴 u v，半宽 s，粗糙度越大边缘越虚 */
+float box(vec3 r,vec3 n,vec3 u,vec2 s,float k){n=normalize(n);u=normalize(u-n*dot(u,n));vec3 v=cross(n,u);float d=dot(r,n);
+  if(d<=.02)return 0.;vec2 p=abs(vec2(dot(r,u),dot(r,v))/d);vec2 m=1.-smoothstep(s-k,s+k,p);return m.x*m.y;}
+vec3 studio(vec3 r,float k){
+  float h=r.y;
+  vec3 c=mix(mix(vec3(.050,.053,.060),vec3(.085,.088,.096),day),mix(vec3(.085,.092,.108),vec3(.17,.178,.195),day),smoothstep(-.5-k,.5+k,h));
+  c+=vec3(1.,.985,.96)*1.45*box(r,vec3(-.42,.86,-.18),vec3(1,0,.35),vec2(.46,.30),.10+k*.55);
+  c+=vec3(.90,.95,1.)*1.05*box(r,vec3(.62,.72,-.10),vec3(.2,0,1),vec2(.13,.75),.06+k*.45);
+  c+=vec3(.86,.92,1.)*.95*box(r,vec3(.95,-.05,.30),vec3(0,1,0),vec2(.85,.20),.08+k*.45);
+  c+=vec3(1.,.97,.93)*.80*box(r,vec3(-.95,-.10,.25),vec3(0,1,0),vec2(.75,.26),.10+k*.45);
+  c+=vec3(1.)*mix(.30,.34,day)*box(r,vec3(.12,-.80,.62),vec3(1,0,.25),vec2(.17,.34),.10+k*.5)*1.7;
+  return c;
+}
+void main(){
+  vec3 ln,al=vec3(.90,.912,.93);float rough=.30,ao=1.,cover=1.;
+  bool hole=vK>1.5,plate=vK>.5&&vK<1.5;
+  float shut0=1.-max(open.x,open.z),shut1=1.-max(open.y,open.z);
+  if(hole){
+    float d=length(vN.xy),w=fwidth(d);cover=1.-smoothstep(1.-w,1.,d);if(cover<.01)discard;
+    if(d<.70){vec3 e=turn(vec3(vN.xy,0.));float lit=smoothstep(-.1,.7,e.y);vec3 c=mix(vec3(.006),vec3(.10,.105,.115),lit*smoothstep(.25,.7,d));c=pow(c,vec3(.4545));frag=vec4(c*cover,cover);return;}
+    ln=normalize(vec3(-vN.xy*.95,1.));rough=.22;
+  }else{
+    float r=min(1.15,min(vH.x,min(vH.y,vH.z))*.8);
+    vec3 q=max(abs(vL)-(vH-r),0.);ln=normalize(q*sign(vL)+vN*.0001);
+    bool lx=vH.x>vH.y;float along=lx?vL.x:vL.y,across=(lx?vL.y:vL.x)+vL.z*.93;
+    float px=fwidth(across),fade=1.-smoothstep(.05,.32,px*.8);
+    if(plate){
+      rough=.40;al=vec3(.70,.715,.74);
+      float t=(vL.y+vH.y)/(2.*vH.y)*14.,g=fract(t)-.5,in1=step(abs(vL.x),vH.x-4.)*step(.5,vN.z);
+      ln=normalize(ln+vec3(0.,in1*sign(g)*-.30*(1.-smoothstep(.03,.05+max(.13,fwidth(t)*1.6),.5-abs(g)))*min(1.,.16/max(fwidth(t),.01)),0.));
+    }
+    float br=noise(vec2(across*7.,along*.09))+.5*noise(vec2(across*15.,along*.2))-.75;
+    vec3 side=lx?vec3(0,1,0):vec3(1,0,0);side=abs(vN.z)>.5?side:vec3(0,0,1);
+    ln=normalize(ln+side*br*.055*fade+vec3(sin(vW.y*.05+vW.x*.021),sin(vW.x*.043),0.)*.012);
+    rough+=br*.05*fade;
+    /* 接触处变暗：底板靠近边框和横梁的地方，以及内侧面的根部 */
+    if(plate){
+      float e=min(56.-abs(vW.y),96.-abs(vW.x));ao*=mix(1.,.34+.66*smoothstep(-3.,20.,e),shut0);
+      float m=1e3;for(int i=-2;i<3;i++)m=min(m,abs(vW.x-33.*float(i)));ao*=mix(1.,.42+.58*smoothstep(2.,12.,m),shut1);
+    }else if(abs(vN.z)<.5){
+      bool inner=dot(vN.xy,vW.xy)<0.||vH.x<3.;if(inner)ao*=mix(1.,.38+.62*smoothstep(0.,15.,vW.z),shut0);
+    }
+  }
+  vec3 n=normalize(turn(ln)),v=normalize(vec3(0,0,900)-vP);float nv=max(dot(n,v),.04);
+  vec3 r=reflect(-v,n);
+  vec3 f=al+(1.-al)*pow(1.-nv,5.)*.8;
+  /* 环境反射：清晰的一层加上很虚的一层 */
+  vec3 c=(studio(r,rough)*.78+studio(normalize(mix(r,n,.45)),.9)*.30)*f*ao;
+  /* 点光源：左上方偏后，离得近，所以有明显的亮斑和衰减 */
+  vec3 lp=vec3(-70.,215.,-70.)-vP;float d2=dot(lp,lp);vec3 l=lp/sqrt(d2);
+  vec3 h=normalize(l+v);float nl=max(dot(n,l),0.),nh=max(dot(n,h),0.),a=rough*rough+.02,a2=a*a,dd=nh*nh*(a2-1.)+1.;
+  float k=a*.5,spec=a2/(3.1416*dd*dd)/(4.*(nl*(1.-k)+k)*(nv*(1.-k)+k));
+  float power=pow(170./sqrt(d2),3.)*1.15;
+  c+=f*vec3(1.,.965,.90)*(spec*nl*1.05+nl*.05)*power*mix(1.,ao,.7);
+  c*=mix(.95,.80,day);
+  c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);
+  c=pow(clamp(c,0.,1.),vec3(.4545));
+  c+=(hash(gl_FragCoord.xy)-.5)/255.;
+  frag=vec4(c*cover,cover);
+}`;
+    var prog,U={},n=pos.length/3;
+    function setup(){
+      prog=gl.createProgram();
+      var ok=[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]].every(function(s){var o=gl.createShader(s[0]);gl.shaderSource(o,s[1]);gl.compileShader(o);gl.attachShader(prog,o);if(gl.getShaderParameter(o,gl.COMPILE_STATUS))return true;console.warn(gl.getShaderInfoLog(o));return false});
+      gl.linkProgram(prog);if(!ok||!gl.getProgramParameter(prog,gl.LINK_STATUS))return false;
+      gl.useProgram(prog);
+      [['pos',pos,3],['nor',nor,3],['cen',cen,3],['hal',hal,3],['dis',dis,3],['kin',kin,2]].forEach(function(a){var i=gl.getAttribLocation(prog,a[0]);if(i<0)return;gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a[1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,a[2],gl.FLOAT,false,0,0)});
+      ['rot','open','fit','view','day'].forEach(function(u){U[u]=gl.getUniformLocation(prog,u)});
+      gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(0,0,0,0);return true;
+    }
+    if(!setup())return false;
+    cv.addEventListener('webglcontextlost',function(e){e.preventDefault()});
+    cv.addEventListener('webglcontextrestored',function(){if(setup())cv.dispatchEvent(new Event('redraw'))});
+    return function(c,s,ct,st,cx,cy,scale,w,h,gs){
+      gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      gl.uniform4f(U.rot,c,s,ct,st);gl.uniform3f(U.open,gs[0],gs[1],gs[2]);gl.uniform4f(U.fit,cx,cy,scale,0);gl.uniform2f(U.view,w,h);
+      gl.uniform1f(U.day,document.documentElement.classList.contains('pf-v6-theme-dark')?0:1);gl.drawArrays(gl.TRIANGLES,0,n);
+    };
+  }
+
+  var paint=metal(cv,parts),ctx=null;
+  if(paint===false){var plain=cv.cloneNode();cv.replaceWith(plain);cv=plain;paint=null} /* 着色器没编译成功：换一块新画布 */
+  if(!paint)ctx=cv.getContext('2d');
+  var hero=document.getElementById('hero'),stage=document.getElementById('stage'),slot=document.getElementById('slot'),head=document.getElementById('top'),intro=stage.querySelector('.intro'),pic=stage.querySelector('.pic'),caps=[].slice.call(stage.querySelectorAll('.cap')),note=stage.querySelector('.cap-note'),narrow=matchMedia('(max-width:767px)'),tall=matchMedia('(max-width:767px),(max-aspect-ratio:5/4)');
   var VIEW={yaw:-.44,tilt:.52,zoom:1.1}; /* 首屏的观看角度 */
   var cw,ch,vw,vh,bx,by,home,full,lift=0,tuck=0,track=1;
+  var sharp=2,slow=0,crisp=false; /* 金属画面按两倍精度画，细线更干净；显卡跟不上时自动降回一倍 */
   /* 量尺寸。框架有两个位置：home 是文字旁边的小图，full 是滚动展示时的大图 */
   function size(){
     var d=Math.min(devicePixelRatio||1,2),avail=stage.offsetHeight-lift;
     lift=narrow.matches?pic.offsetTop-8:Math.max(0,Math.max(intro.offsetHeight,pic.offsetHeight)+64-avail);stage.style.setProperty('--lift',lift+'px');
-    cw=cv.clientWidth;ch=cv.clientHeight;if(cv.width!==Math.floor(cw*d)||cv.height!==Math.floor(ch*d)){cv.width=cw*d;cv.height=ch*d}ctx.setTransform(d,0,0,d,0,0);
+    cw=cv.clientWidth;ch=cv.clientHeight;if(paint)d=Math.max(.5,Math.min(sharp,Math.sqrt(6e6/(cw*ch||1))));if(cv.width!==Math.floor(cw*d)||cv.height!==Math.floor(ch*d)){cv.width=cw*d;cv.height=ch*d}if(ctx)ctx.setTransform(d,0,0,d,0,0);
     var a=cv.getBoundingClientRect(),r=slot.getBoundingClientRect();
     home=[r.left-a.left,r.top-a.top,r.width,r.height];
     full=narrow.matches?[0,ch*.12,cw,ch*.62]:tall.matches?[cw*.06,ch*.07,cw*.88,ch*.68]:[cw*.36,ch*.06,cw*.6,ch*.88];
@@ -52,6 +174,7 @@
     var bs=parts.map(function(q){var b=q.b,d=q.d,open=gs[q.g||0];return{q:q,b:[b[0]+d[0]*open,b[1]+d[1]*open,b[2]+d[2]*open,b[3]+d[0]*open,b[4]+d[1]*open,b[5]+d[2]*open]}});
     low=0;bs.forEach(function(o){var b=o.b;[b[0],b[3]].forEach(function(x){[b[1],b[4]].forEach(function(y){[b[2],b[5]].forEach(function(z){low=Math.max(low,P(x,y,z)[1])})})})});
     if(measure)return;
+    if(paint){paint(c,s,ct,st,cx,cy,scale,cw,ch,gs);return}
     /* a 是否应先画：沿任一轴分开时，离眼睛远的先画 */
     function before(a,b){for(var i=2;i>=0;i--){
       if(a[i+3]<=b[i]+.01)return eye[i]>0;if(b[i+3]<=a[i]+.01)return eye[i]<0}return false}
@@ -137,7 +260,10 @@
   function center(){if(!drag.a&&!drag.b)return;drag.va=drag.vb=0;A.x=Math.atan2(Math.sin(drag.a),Math.cos(drag.a));B.x=drag.b;A.v=B.v=0;centering=true}
   function show(el,o,dy){el.style.opacity=o;el.style.transform=dy?'translate3d(0,'+dy+'px,0)':'';el.style.visibility=o<.01?'hidden':'visible'}
   function step(now){
-    var dt=Math.min(.04,last?(now-last)/1000:.016),busy;last=now;
+    var dt=Math.min(.04,last?(now-last)/1000:.016),busy;
+    if(paint&&last&&sharp>.6){slow=now-last>26?slow+1:Math.max(0,slow-1);if(slow>10){sharp=sharp>1?1:.6;slow=0;stale=true}}
+    last=now;
+    if(crisp){crisp=false;stale=true}
     if(stale){stale=false;size();size();collect()}
     if(still){S.x=want;Y.x=scrollY/1000}else{busy=S.move(want,dt);busy=Y.move(scrollY/1000,dt)||busy;busy=coast(dt)||busy}
     var y=Y.x*1000;
@@ -165,13 +291,19 @@
       }
     }
     if(!still)flow(y);
-    if(busy&&!hold)next();else{running=false;last=0}
+    if(busy&&!hold)next();else{running=false;last=0;
+      /* 动的时候降了精度，停下来就按最高精度补画一张 */
+      if(sharp<2&&y<hero.offsetHeight&&!hold){var k=sharp;sharp=2;size();render(gs,q.turn*(1-h),q.big*(1-h));sharp=k;crisp=true}}
   }
   var tick=0;
   function next(){tick=requestAnimationFrame(step)}
   /* 快速滚回顶部的途中模型看不见，先不画，省下时间让滚动顺滑 */
   var hold=false;window.holdFrame=function(on){hold=on;if(!on)ask()};
   function ask(){if(!hold&&!running){running=true;next()}}
+  /* 切换深浅色时，灯光环境也跟着换，当场重画 */
+  function redraw(){if(!hold){cancelAnimationFrame(tick);running=true;last=0;step(performance.now())}}
+  if(paint)new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+  cv.addEventListener('redraw',redraw);
   function resize(){stale=true;ask()}
   addEventListener('resize',resize);addEventListener('scroll',ask,{passive:true});
   /* 切换语言、字体加载完，高度会变，重新量一次 */
