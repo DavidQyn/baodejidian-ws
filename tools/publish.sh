@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 [ -n "${1:-}" ] || { echo '用法：bash tools/publish.sh "改了什么"'; exit 1; }
 [ "$(git branch --show-current)" = main ] || { echo "不在 main 分支，没有发布"; exit 1; }
-git fetch -q origin main
+git fetch -q origin +refs/heads/main:refs/remotes/origin/main
 git merge -q --ff-only origin/main || { echo "和 GitHub 上的版本对不上，要先合并，没有发布"; exit 1; }
 node tools/guard.js
 bash tools/build.sh
