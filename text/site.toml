@@ -37,6 +37,7 @@ see_scope = { zh = "查看接单范围", en = "See capabilities" }
 [foot]
 pages = { zh = "页面", en = "Pages" }
 display = { zh = "显示", en = "Display" }
+quote = { zh = "内部报价", en = "Internal quoting" }
 
 [menu]
 here = { zh = "网站内容", en = "On this site" }

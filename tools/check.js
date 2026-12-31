@@ -44,6 +44,7 @@ function fontNames(b){
  const used=new Set(['index.html']),outside=/^\s*(https?:|wss?:)?\/\//i;
  const local=(r,from,soft)=>{
   const [f0,q]=r.split('#')[0].split('?');let f=path.posix.normalize(path.posix.join(f0[0]==='/'?'':path.posix.dirname(from),decodeURIComponent(f0)));if(f==='.'||f==='./')f='index.html';if(f.endsWith('/'))f+='index.html';
+  if(/^quote\//.test(f))return; // 报价计算工具单独放，另行发布
   if(!has(f)){const m=`${from} 引用的文件不存在：${r}`;soft?warn(m):fail(m);return}used.add(f);
   const v=/^v=([0-9a-f]{6,})$/.exec(q||'');v&&!['sha1','sha256','md5'].some(a=>hash(a,read(f)).startsWith(v[1]))&&fail(`${from} 里的版本号和内容对不上：${r}`)};
  for(const [f,h] of Object.entries(H)){
