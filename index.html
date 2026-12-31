@@ -36,7 +36,7 @@ if(/Mac|iPhone|iPad|iPod/.test(navigator.platform||navigator.userAgent))document
 })();
 </script>
 <link rel="stylesheet" href="patternfly.css?v=22c8e9a4">
-<link rel="stylesheet" href="site.css?v=15324c23">
+<link rel="stylesheet" href="site.css?v=2f09b42e">
 </head>
 <body>
 <header class="pf-v6-c-masthead" id="top"><div class="pf-v6-c-masthead__main"><span class="pf-v6-c-masthead__toggle"><button class="pf-v6-c-button pf-m-hamburger pf-m-plain" type="button" id="side-btn" aria-expanded="false" aria-controls="side"><span class="pf-v6-c-button__icon"><svg viewBox="0 0 10 10" class="pf-v6-c-button--hamburger-icon pf-v6-svg" width="1em" height="1em" aria-hidden="true"><path class="pf-v6-c-button--hamburger-icon--top" d="M1,1 L9,1"/><path class="pf-v6-c-button--hamburger-icon--middle" d="M1,5 L9,5"/><path class="pf-v6-c-button--hamburger-icon--arrow" d="M1,5 L1,5 L1,5"/><path class="pf-v6-c-button--hamburger-icon--bottom" d="M9,9 L1,9"/></svg></span></button></span><div class="pf-v6-c-masthead__brand"><a class="pf-v6-c-masthead__logo logo" href="#top"><svg class="mark" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true" width="32" height="24"><rect x="2" y="3" width="28" height="18" rx="2.5"/><path d="M11.3 3v18M20.7 3v18"/></svg><span><span lang="zh-CN">宝德机电</span><span lang="en">Baode</span></span></a></div></div>
@@ -122,6 +122,26 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!dockMenu.h
 /* 回到顶部：页面够长并且往下滚了一段才出现；手机上停在“联系”药丸左边，它收起时移到角落 */
 var toTop=document.getElementById('totop'),queued=false;
 document.querySelectorAll('[data-press]').forEach(function(b){b.onclick=function(e){e.stopPropagation();document.getElementById(b.dataset.press).click()}});document.getElementById('year').textContent=Math.max(2026,new Date().getFullYear());
+/* 回到顶部。模型还在画面里：平滑滚回去。模型已经看不到：不滚动，
+   首屏的背景色快速盖上来，再让标题、文字、按钮、模型依次从下往上出现 */
+var rising=false;
+function goTop(){
+  if(rising)return;
+  var hero=document.getElementById('hero'),bar=document.querySelector('.pf-v6-c-masthead'),seen=hero.getBoundingClientRect().bottom-bar.getBoundingClientRect().bottom;
+  if(!window.snapHome||!bar.animate||matchMedia('(prefers-reduced-motion:reduce)').matches||seen>innerHeight*.25){if(window.calmJump)calmJump(true);scrollTo(0,0);return}
+  rising=true;dockOpen(false);sideOpen(false,true);
+  var veil=document.createElement('div');veil.className='veil';document.body.appendChild(veil);
+  veil.animate({opacity:[0,1]},{duration:240,easing:'cubic-bezier(.4,0,.2,1)',fill:'both'}).onfinish=function(){
+    var was=bar.getBoundingClientRect().top;
+    scrollTo({top:0,left:0,behavior:'instant'});snapHome();topSync();
+    var down=was-bar.getBoundingClientRect().top;
+    var ground=getComputedStyle(hero).backgroundColor;if(down)bar.animate({translate:['0 '+down+'px','0 0'],boxShadow:['0 '+-down+'px 0 '+ground,'0 0 0 '+ground]},{duration:600,easing:'cubic-bezier(.4,0,.1,1)'});
+    var last;['.hero .kicker','.hero h1','.hero .lead','.hero .acts','#frame','.pic .hint','#open'].forEach(function(s,i){
+      last=document.querySelector(s).animate([{opacity:0,translate:'0 56px'},{opacity:1,translate:'0 0'}],{duration:s==='#frame'?1000:800,delay:i*90,easing:'cubic-bezier(.3,0,.1,1)',fill:'backwards'});
+    });
+    veil.remove();last.onfinish=last.oncancel=function(){rising=false};
+  };
+}
 function topSync(){
   queued=false;
   side.style.setProperty('--under',document.querySelector('.pf-v6-c-masthead').getBoundingClientRect().bottom+'px');
@@ -130,7 +150,7 @@ function topSync(){
 }
 addEventListener('scroll',function(){if(!queued){queued=true;requestAnimationFrame(topSync)}},{passive:true});
 addEventListener('resize',topSync);
-document.querySelectorAll('a[href="#top"]').forEach(function(a){a.onclick=function(e){e.preventDefault();address('replaceState',history.state,location.pathname+location.search);if(window.calmJump)calmJump(true);scrollTo(0,0)}});
+document.querySelectorAll('a[href="#top"]').forEach(function(a){a.onclick=function(e){e.preventDefault();address('replaceState',history.state,location.pathname+location.search);goTop()}});
 document.addEventListener('click',function(e){var a=e.target.closest('a[href^="#"]');if(!a||a.hash.length<2||a.hash==='#top')return;if(window.calmJump)calmJump(false);if(!side.contains(a)){e.preventDefault();address('replaceState',history.state,a.hash);document.querySelector(a.hash).scrollIntoView()}},true);
 /* 搜索：只在本页里找，中英文都能搜，输入的内容不会发到别处 */
 var find=document.getElementById('find'),findBox=document.getElementById('find-box'),findIn=document.getElementById('find-in'),findOpen=document.getElementById('find-open'),findOut=document.getElementById('find-out'),findList=document.getElementById('find-list'),index=null,hits=[],active=-1;
@@ -220,6 +240,6 @@ if('IntersectionObserver' in window){
 (function(){var had=null;try{had=localStorage.getItem('lang')}catch(e){}if(!had&&!/^(zh|en)/i.test(navigator.language||'zh'))openAsk()})();
 themeBtn.onclick=function(){smooth(flipTheme)};
 </script>
-<script src="frame.js?v=9f359220"></script>
+<script src="frame.js?v=f526d65d"></script>
 </body>
 </html>
