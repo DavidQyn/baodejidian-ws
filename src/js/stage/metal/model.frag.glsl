@@ -10,7 +10,7 @@ void main(){
   int id=int(vK+.5);float ao=1.,cover=1.,bore=0.;vec3 ln,grain=vec3(0.);
   float shut0=1.-max(open.x,open.z),shut1=1.-max(open.y,open.z),streak=0.;
   if(id==4){
-    float d=length(vN.xy),w=fwidth(d);cover=1.-smoothstep(1.-w,1.,d);if(cover<.01)discard;
+    float d=length(vN.xy),w=fwidth(d);cover=1.-smoothstep(1.-w,1.,d);
     bore=1.-smoothstep(.70-w,.70+w,d);
     ln=normalize(vec3(-vN.xy*mix(1.,.6,bore),1.));ao=mix(1.,.25+.6*smoothstep(-.2,.7,turn(vec3(vN.xy,0.)).y)*d,bore);
   }else{
@@ -40,7 +40,7 @@ void main(){
   vec4 k=rough*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04);float a4=min(k.x*k.x,exp2(-9.28*nv))*k.x+k.y;vec2 ab=vec2(-1.04,1.04)*a4+k.zw;
   vec3 fr=f0*ab.x+ab.y;fr*=1.+f0*(1./max(ab.x+ab.y,.2)-1.); /* 补回粗糙金属多次反弹的能量 */
   float so=clamp(pow(nv+ao,exp2(-16.*rough-1.))-1.+ao,0.,1.);
-  c=c*fr*so+albedo*look(n,1.)*ao;
+  c*=fr*so;if(metal<.999)c+=albedo*look(n,1.)*ao; /* 金属没有漫反射，不用多取一次 */
   /* 点光源：左上偏后，同一套 GGX，亮斑大小由粗糙度决定 */
   vec3 lp=vec3(-70.,215.,-70.)-vP;float dist=length(lp);vec3 l=lp/dist,h=normalize(l+v);
   float nl=max(dot(n,l),0.),nh=max(dot(n,h),0.),vh=max(dot(v,h),0.),a=max(rough*rough,.03),a2=a*a,q=nh*nh*(a2-1.)+1.;
