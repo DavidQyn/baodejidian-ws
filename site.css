@@ -10,7 +10,7 @@
 /* 全站的缓动：开始慢、中间快、结尾慢慢停下 */
 :root{
   --pf-t--global--motion--timing-function--default:cubic-bezier(.5,0,.1,1);--pf-t--global--motion--timing-function--decelerate:cubic-bezier(.4,0,.05,1);--pf-t--global--motion--timing-function--accelerate:cubic-bezier(.5,0,.2,1);
-  --pf-t--global--motion--duration--md:320ms;--pf-t--global--motion--duration--lg:560ms;--pf-t--global--motion--duration--xl:720ms;
+  --pf-t--global--motion--duration--md:280ms;--pf-t--global--motion--duration--lg:480ms;--pf-t--global--motion--duration--xl:620ms;
 }
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;font:400 16px/1.6 var(--pf-t--global--font--family--body);color:var(--pf-t--global--text--color--regular);-webkit-text-size-adjust:100%}
@@ -45,7 +45,7 @@ p{margin:0}.soft{color:var(--pf-t--global--text--color--subtle)}
 @supports(height:1svh){.hero{--avail:calc(100svh - var(--bar))}}
 /* 首屏：stage 停在屏幕上，下面多出来的一段用来“滚着看” */
 .stage{--lift:0px;position:sticky;top:calc(var(--bar) - var(--lift));height:calc(var(--avail) + var(--lift));overflow:clip}
-.hero::after{content:"";display:block;height:240vh}
+.hero::after{content:"";display:block;height:210vh}
 .stage>.duo{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:24px;position:relative;z-index:1;height:100%;padding-block:32px;pointer-events:none;min-height:min-content}.stage .intro>*,.stage #open{pointer-events:auto}.intro,.stage .pic{will-change:transform,opacity}
 #slot{aspect-ratio:10/7.4}@media(min-width:768px){#slot{max-height:calc(var(--avail) - 140px)}}
 .caps{position:absolute;z-index:1;left:0;right:0;bottom:0;height:var(--avail);pointer-events:none}
@@ -137,7 +137,7 @@ dialog[open]::backdrop{opacity:1}
   :root{--bar:53px}.pf-v6-c-masthead{top:-59px;height:112px;padding:16px 16px 8px;row-gap:8px;align-content:start}
   .pf-v6-c-masthead__brand{height:43px;padding-bottom:8px;border-bottom:1px solid var(--pf-t--global--border--color--default)}
   .cta.cta{display:none}
-  .duo,.cols{grid-template-columns:1fr;gap:28px}.stage>.duo{grid-template-columns:1fr;gap:28px;height:auto;padding-block:40px 0}.hero::after{height:195vh}
+  .duo,.cols{grid-template-columns:1fr;gap:28px}.stage>.duo{grid-template-columns:1fr;gap:28px;height:auto;padding-block:40px 0}.hero::after{height:170vh}
   .cap{top:auto;bottom:104px;width:auto;left:16px;right:16px;font-size:16px}.cap .big{margin-bottom:6px}.cap-note{top:16px;bottom:auto;font-size:12px}
   .row{padding-block:56px}.band{padding-block:56px}h2{font-size:26px}
   .facts .wrap{grid-template-columns:1fr 1fr;padding-inline:0}.facts dl>div,.facts dl>div:first-child{padding:16px}

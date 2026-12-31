@@ -62,7 +62,7 @@
   var drag={a:0,b:0,va:0,vb:0,on:false};
   function coast(dt){
     if(drag.on)return false;
-    var e=Math.exp(-6*dt);drag.a+=drag.va*(1-e)/6;drag.b+=drag.vb*(1-e)/6;drag.va*=e;drag.vb*=e;keep();
+    var e=Math.exp(-4*dt);drag.a+=drag.va*(1-e)/4;drag.b+=drag.vb*(1-e)/4;drag.va*=e;drag.vb*=e;keep();
     if(Math.abs(drag.va)+Math.abs(drag.vb)<.01){drag.va=drag.vb=0;return false}return true;
   }
   function keep(){drag.b=Math.max(-.5,Math.min(.44,drag.b))}
@@ -73,7 +73,7 @@
      每段进度再过一次缓动：开始慢、中间快、结尾慢 */
   function ease(t){t=t<0?0:t>1?1:t;return t*t*t*(t*(t*6-15)+10)}
   function part(p,a,b){return ease((p-a)/(b-a))}
-  var S=spring(5),Y=spring(10),want=0,running=false,last=0,items=[],wasOut=null,stale=true;
+  var S=spring(6),Y=spring(8),want=0,running=false,last=0,items=[],wasOut=null,stale=true;
   Y.x=scrollY/1000;
   function top(el){var y=0;while(el){y+=el.offsetTop;el=el.offsetParent}return y}
   /* 各段内容：进入屏幕时跟着滚动升起来；同一排的依次慢一点 */
@@ -102,7 +102,7 @@
   }
   /* 点按钮或菜单跳转时，不重放一遍拆开合上：先把动画停在当前画面，
      回顶部就直接平稳地收回到首屏的样子；中途自己滚动则接回正常进度 */
-  var calm=null,held=0,slip=0,H=spring(4),calmEnd=0,seen=0;
+  var calm=null,held=0,slip=0,H=spring(4.5),calmEnd=0,seen=0;
   window.calmJump=function(home){if(still)return;held=nowP();calm=home?'home':'away';seen=scrollY;slip=0;calmEnd=performance.now()+4000;ask()};
   /* 直接换到首屏：所有状态归零，当场画好合拢、正对的模型，不经过中间过程 */
   window.snapHome=function(){
@@ -114,7 +114,7 @@
   function release(){if(!calm)return;slip=held-rawP();calm=null}
   ['wheel','touchstart'].forEach(function(n){addEventListener(n,release,{passive:true})});
   /* 回到顶部时模型自动转回首屏角度 */
-  var A=spring(5),B=spring(5),centering=false,away=false;
+  var A=spring(6),B=spring(6),centering=false,away=false;
   function center(){if(!drag.a&&!drag.b)return;drag.va=drag.vb=0;A.x=Math.atan2(Math.sin(drag.a),Math.cos(drag.a));B.x=drag.b;A.v=B.v=0;centering=true}
   function show(el,o,dy){el.style.opacity=o;el.style.transform=dy?'translate3d(0,'+dy+'px,0)':'';el.style.visibility=o<.01?'hidden':'visible'}
   function step(now){
@@ -164,14 +164,14 @@
   });
   cv.addEventListener('pointermove',function(e){
     if(!drag.on)return;
-    var k=2.7/slot.offsetWidth,dt=Math.max(.004,(e.timeStamp-pt)/1000),da=(e.clientX-px)*k*1.25,db=e.pointerType==='touch'?0:(e.clientY-py)*k;
+    var k=3.2/slot.offsetWidth,dt=Math.max(.004,(e.timeStamp-pt)/1000),da=(e.clientX-px)*k*1.25,db=e.pointerType==='touch'?0:(e.clientY-py)*k;
     drag.a+=da;drag.b+=db;keep();
     drag.va=drag.va*.6+da/dt*.4;drag.vb=drag.vb*.6+db/dt*.4;px=e.clientX;py=e.clientY;pt=e.timeStamp;ask();
   });
   function drop(e){
     if(!drag.on)return;drag.on=false;cv.classList.remove('held');
     if(still||e.type!=='pointerup'||e.timeStamp-pt>80)drag.va=drag.vb=0; /* 停住再松手就不滑 */
-    drag.va=Math.max(-5,Math.min(5,drag.va));drag.vb=Math.max(-3,Math.min(3,drag.vb));ask();
+    drag.va=Math.max(-7,Math.min(7,drag.va));drag.vb=Math.max(-4,Math.min(4,drag.vb));ask();
   }
   cv.addEventListener('pointerup',drop);cv.addEventListener('pointercancel',drop);
   cv.addEventListener('keydown',function(e){

@@ -36,7 +36,7 @@ if(/Mac|iPhone|iPad|iPod/.test(navigator.platform||navigator.userAgent))document
 })();
 </script>
 <link rel="stylesheet" href="patternfly.css?v=22c8e9a4">
-<link rel="stylesheet" href="site.css?v=15324c23">
+<link rel="stylesheet" href="site.css?v=164611cf">
 </head>
 <body>
 <header class="pf-v6-c-masthead" id="top"><div class="pf-v6-c-masthead__main"><span class="pf-v6-c-masthead__toggle"><button class="pf-v6-c-button pf-m-hamburger pf-m-plain" type="button" id="side-btn" aria-expanded="false" aria-controls="side"><span class="pf-v6-c-button__icon"><svg viewBox="0 0 10 10" class="pf-v6-c-button--hamburger-icon pf-v6-svg" width="1em" height="1em" aria-hidden="true"><path class="pf-v6-c-button--hamburger-icon--top" d="M1,1 L9,1"/><path class="pf-v6-c-button--hamburger-icon--middle" d="M1,5 L9,5"/><path class="pf-v6-c-button--hamburger-icon--arrow" d="M1,5 L1,5 L1,5"/><path class="pf-v6-c-button--hamburger-icon--bottom" d="M9,9 L1,9"/></svg></span></button></span><div class="pf-v6-c-masthead__brand"><a class="pf-v6-c-masthead__logo logo" href="#top"><svg class="mark" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true" width="32" height="24"><rect x="2" y="3" width="28" height="18" rx="2.5"/><path d="M11.3 3v18M20.7 3v18"/></svg><span><span lang="zh-CN">宝德机电</span><span lang="en">Baode</span></span></a></div></div>
@@ -131,16 +131,20 @@ function goTop(){
     seen=document.getElementById('hero').getBoundingClientRect().bottom-bar.getBoundingClientRect().bottom;
   if(!window.snapHome||!bar.animate||matchMedia('(prefers-reduced-motion:reduce)').matches||seen>innerHeight*.25){if(window.calmJump)calmJump(true);scrollTo(0,0);return}
   rising=true;dockOpen(false);sideOpen(false,true);holdFrame(true);
-  var from=scrollY,time=Math.min(1200,800+from*.1),t0=0,shown=false,stop=false;
+  var from=scrollY,time=Math.min(1050,700+from*.08),t0=0,shown=false,stop=false;
   var outs=all('main>section:not(#hero)>.wrap,.facts>.wrap,.foot>.wrap,.stage .intro,.stage .pic,.stage .caps,#frame').map(function(el){
     return el.animate({opacity:[getComputedStyle(el).opacity,0]},{duration:420,easing:'cubic-bezier(.4,0,.6,1)',fill:'both'})});
   var pills=all('#totop,#dock').map(function(el){return el.animate({opacity:[getComputedStyle(el).opacity,0]},{duration:200,fill:'both'})});
   /* 电脑上首屏早就固定在原位，可以提前出现，不留空白；手机上等顶栏快到位 */
   var near=matchMedia('(max-width:767px)').matches?400:innerHeight*1.2;
+  /* 弹簧曲线：落下来时稍微过头一点再弹回；旧浏览器用普通缓动 */
+  var springy='linear(0,0.034,0.124,0.249,0.394,0.544,0.688,0.817,0.928,1.016,1.083,1.128,1.153,1.163,1.159,1.146,1.127,1.103,1.079,1.055,1.034,1.015,1,0.988,0.98,0.976,0.974,0.974,0.976,0.979,0.982,0.986,0.99,0.994,0.997,1,1.002,1.003,1.004,1.004,1)';if(!CSS.supports('animation-timing-function',springy))springy='cubic-bezier(.3,1.35,.5,1)';
   function reveal(){
     shown=true;snapHome();
     ['.hero .kicker','.hero h1','.hero .lead','.hero .acts','#frame','.pic .hint','#open'].forEach(function(s,i){
-      document.querySelector(s).animate([{opacity:0,translate:'0 -32px'},{opacity:1,translate:'0 0'}],{duration:s==='#frame'?1000:800,delay:i*100,easing:'cubic-bezier(.3,0,.1,1)',fill:'backwards'});
+      var el=document.querySelector(s);
+      el.animate({opacity:[0,1]},{duration:480,delay:i*85,easing:'cubic-bezier(.4,0,.2,1)',fill:'backwards'});
+      el.animate({translate:['0 -40px','0 0']},{duration:1000,delay:i*85,easing:springy,fill:'backwards'});
     });
     outs.forEach(function(a){a.cancel()});
   }
@@ -255,6 +259,6 @@ if('IntersectionObserver' in window){
 (function(){var had=null;try{had=localStorage.getItem('lang')}catch(e){}if(!had&&!/^(zh|en)/i.test(navigator.language||'zh'))openAsk()})();
 themeBtn.onclick=function(){smooth(flipTheme)};
 </script>
-<script src="frame.js?v=0f3f9a0a"></script>
+<script src="frame.js?v=c7c07376"></script>
 </body>
 </html>
