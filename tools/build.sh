@@ -23,3 +23,5 @@ rm -rf dist preview
 PYTHONDONTWRITEBYTECODE=1 $py build.py --preview
 if [ -f dist/preview.html ]; then mkdir -p preview; mv dist/preview.html preview/; fi
 [ -f dist/index.html ] || { echo "没有生成 dist/index.html"; exit 1; }
+# 其他任务单独放在根目录、自成一套的网页，原样一起发布，不进导航
+for d in quote; do if [ -d "$d" ]; then cp -r "$d" dist/; fi; done

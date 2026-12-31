@@ -4,8 +4,8 @@
 const fs=require('fs'),path=require('path');process.chdir(path.join(__dirname,'..'));
 const LIST='tools/root-files.txt',CI=!!process.env.GITHUB_ACTIONS,D='dist';
 // 源码和说明绝不覆盖、绝不删除
-const SOURCE=/^(src|text|data|tests|tools|node_modules|preview|dist|dist-split|\..*|build\.py|assets\.mjs|site\.toml|package(-lock)?\.json|requirements\.txt|README\.md|CNAME)(\/|$)/i;
-const made=fs.readdirSync(D,{recursive:true,withFileTypes:true}).filter(e=>e.isFile()).map(e=>path.relative(D,path.join(e.parentPath,e.name)).split(path.sep).join('/')).filter(f=>f!=='.nojekyll'&&f!=='preview.html').sort();
+const SOURCE=/^(src|text|data|tests|tools|node_modules|preview|dist|dist-split|\..*|build\.py|assets\.mjs|site\.toml|package(-lock)?\.json|requirements\.txt|README\.md|LICENSE|quote|CNAME)(\/|$)/i;
+const made=fs.readdirSync(D,{recursive:true,withFileTypes:true}).filter(e=>e.isFile()).map(e=>path.relative(D,path.join(e.parentPath,e.name)).split(path.sep).join('/')).filter(f=>f!=='.nojekyll'&&f!=='preview.html'&&!f.startsWith('quote/')).sort();
 const clash=made.filter(f=>SOURCE.test(f));if(clash.length||!made.includes('index.html')){console.log('错误 dist/ 不对，没有复制：'+(clash.join('、')||'缺 index.html'));process.exit(1)}
 const old=(fs.existsSync(LIST)?fs.readFileSync(LIST,'utf8').split('\n'):[]).map(x=>x.trim()).filter(f=>f&&f[0]!=='#');
 const gone=old.filter(f=>!made.includes(f)&&!SOURCE.test(f)&&!path.isAbsolute(f)&&!f.split('/').includes('..')&&fs.existsSync(f));
