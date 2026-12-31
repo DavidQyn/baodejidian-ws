@@ -4,8 +4,8 @@
 @font-face{font-family:"Red Hat Text";src:url(fonts/RedHatTextVF.woff2) format("woff2");font-weight:300 700;font-display:swap;unicode-range:U+0000-024F,U+2000-206F,U+20A0-20BF,U+2122}
 @font-face{font-family:"Red Hat Display";src:url(fonts/RedHatDisplayVF.woff2) format("woff2");font-weight:300 900;font-display:swap;unicode-range:U+0000-024F,U+2000-206F,U+20A0-20BF,U+2122}
 :root{
-  --pf-t--global--font--family--body:"Red Hat Text","PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",sans-serif;
-  --pf-t--global--font--family--heading:"Red Hat Display","PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",sans-serif;
+  --pf-t--global--font--family--body:"Red Hat Text","PingFang SC","Noto Sans SC","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+  --pf-t--global--font--family--heading:"Red Hat Display","PingFang SC","Noto Sans SC","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
 }
 /* 全站的缓动：开始慢、中间快、结尾慢慢停下 */
 :root{
