@@ -110,16 +110,22 @@ function coast(dt){
 function keep(){drag.b=Math.max(-.5,Math.min(.44,drag.b))}
 /* 滚动：页面位置先经过一根弹簧，所有效果都跟着它走，所以有重量、停下时慢慢收住。
    每段进度再过一次缓动：开始慢、中间快、结尾慢 */
-var S=spring(6),Y=spring(8),want=0,running=false,last=0,wasOut=null,stale=true;
+var S=spring(6),Y=spring(8),want=0,running=false,last=0,stale=true;
 Y.x=scrollY/1000;
 /* 点按钮或菜单跳转时，不重放一遍拆开合上：先把动画停在当前画面，
    回顶部就直接平稳地收回到首屏的样子；中途自己滚动则接回正常进度 */
 var calm=null,held=0,slip=0,H=spring(4.5),calmEnd=0,seen=0;
 api.calmJump=function(home){if(still)return;held=nowP();calm=home?'home':'away';seen=scrollY;slip=0;calmEnd=performance.now()+4000;ask()};
-/* 回顶部时模型还看得见：页面位置和模型用同一条时间线（e 从 0 到 1），不再各走各的 */
+/* 回顶部时模型还看得见：页面位置、模型、首屏文字用同一条时间线（e 从 0 到 1），是一个动作。
+   首屏固定住时，文字藏在屏幕上面，照页面滚动要到最后才露出来；所以把整个首屏（文字和模型）
+   提前往下移，全程匀着走完。shift：比页面本来的位置多移了多少；veil：文字的不透明度 */
+var shift=0,veil=1,moved=0;
+function natural(y){var t=lift+tuck;return -Math.min(y,t)-Math.max(0,y-t-track)}
+function push(v){v=Math.abs(v)<.3?0:Math.round(v*4)/4;if(v!==moved)stage.style.transform=(moved=v)?'translate3d(0,'+v+'px,0)':''}
 var ride=null,led=false,from=null;
 api.ride=function(e){
-  if(ride===null){held=nowP();from={a:Math.atan2(Math.sin(drag.a),Math.cos(drag.a)),b:drag.b};drag.va=drag.vb=0;centering=false;calm=null;H.v=0;from.h=ease(H.x);led=true}
+  if(ride===null){held=nowP();from={a:Math.atan2(Math.sin(drag.a),Math.cos(drag.a)),b:drag.b};drag.va=drag.vb=0;centering=false;calm=null;H.v=0;from.h=ease(H.x);from.y=natural(scrollY)+shift;from.o=scrollY<lift+tuck?1:shift?veil:0;led=true}
+  shift=from.y*(1-e)-natural(scrollY);veil=from.o+(1-from.o)*part(e,.12,.8);
   ride=from.h+(1-from.h)*e;drag.a=from.a*(1-e);drag.b=from.b*(1-e);
   cancelAnimationFrame(tick);running=true;frame(performance.now());
 };
@@ -132,7 +138,7 @@ api.rideStop=function(){
 api.flowTo=function(y){Y.x=y/1000;Y.v=0;if(!still)flow(y)};
 /* 直接换到首屏：所有状态归零，当场画好合拢、正对的模型，不经过中间过程 */
 api.snapHome=function(){
-  S.x=S.v=want=0;btn.setAttribute('aria-pressed','false');Y.x=Y.v=0;H.x=H.v=0;calm=ride=null;led=false;slip=0;away=centering=false;seen=scrollY;
+  S.x=S.v=want=0;btn.setAttribute('aria-pressed','false');Y.x=Y.v=0;H.x=H.v=0;calm=ride=null;led=false;slip=0;shift=0;veil=1;away=centering=false;seen=scrollY;
   drag.a=drag.b=drag.va=drag.vb=0;cancelAnimationFrame(tick);running=true;last=0;frame(performance.now());
 };
 function rawP(){return Math.max(0,Math.min(1,(Y.x*1000-lift-tuck)/track))}
@@ -155,6 +161,8 @@ function step(now){
   if(ride!==null)away=false;else if(scrollY>120&&calm!=='home')away=true;else if(away&&(scrollY<40||calm==='home')){away=false;if(!drag.on)center();if(want){want=0;btn.setAttribute('aria-pressed','false')}}
   if(centering){if(drag.on)centering=false;else{var ca=A.move(0,dt),cb=B.move(0,dt);drag.a=A.x;drag.b=B.x;centering=ca||cb;busy=true}}
   if(slip){slip*=Math.exp(-5*dt);if(Math.abs(slip)<.0005)slip=0;busy=true}
+  if(ride===null&&(shift||veil<1)){shift*=Math.exp(-7*dt);veil=1-(1-veil)*Math.exp(-7*dt);if(Math.abs(shift)<.3)shift=0;if(veil>.995)veil=1;busy=true} /* 中途被打断：慢慢接回页面本来的位置 */
+  if(!still)push(shift);
   if(calm==='home'){busy=true;H.move(1,dt);if(scrollY>seen+4)release();else if(H.x>.97&&y<2){calm=null;H.x=H.v=0}}
   else{busy=H.move(0,dt)||busy;if(calm){busy=true;if(y>hero.offsetHeight||now>calmEnd)release();if(y>hero.offsetHeight)slip=0}}
   if(calm&&now>calmEnd)release();
@@ -167,9 +175,9 @@ function step(now){
     if(busy||drag.on||ride!==null)fine=false;
     shot=[gs,q.turn*(1-h),q.big*(1-h),q.end];fit();render.apply(null,shot);
     if(!still){
-      var out=part(p,0,.13)*(1-part(h,.35,1)),cut=1-part(h,0,.4);
-      if(!narrow.matches)show(intro,1-out,-out*70);else if(wasOut!==true)show(intro,1,0);
-      show(pic,1-out,0);wasOut=narrow.matches;
+      var out=part(p,0,.13)*(ride!==null?1-part(h,.12,.8):1-part(h,.35,1)),cut=1-part(h,0,.4);
+      if(!narrow.matches)show(intro,1-out,-out*70);else show(intro,veil,0);
+      show(pic,narrow.matches&&ride!==null?Math.max(1-part(p,0,.13),part(h,.62,1)):1-out,0);
       [[.16,.23,.31,.36],[.36,.42,.48,.53],[.53,.59,.67,.72],[.78,.87,2,3]].forEach(function(c,i){
         var a=part(p,c[0],c[1]),b=part(p,c[2],c[3]);show(caps[i],a*(1-b)*cut,(1-a)*56-b*56);
       });

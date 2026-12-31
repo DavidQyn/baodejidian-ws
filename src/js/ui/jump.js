@@ -7,15 +7,17 @@ function curve(t){
   var x1=.36,x2=.5,lo=0,hi=1,u=t;for(var i=0;i<18;i++){var x=3*u*(1-u)*(1-u)*x1+3*u*u*(1-u)*x2+u*u*u;x<t?lo=u:hi=u;u=(lo+hi)/2}
   return u*u*(3-2*u);
 }
+/* 起步和收尾更慢、中间更快，加速度也连续：回到顶部时用 */
+export function soft(t){return t*t*t*(t*(t*6-15)+10)}
 /* 用一条时间线滚到 to，每帧调用 each(进度, 位置)。滚轮、触摸或按键会马上停下 */
-export function travel(to,time,each,done){
+export function travel(to,time,each,done,shape){
   if(halt)halt();
   var from=scrollY,t0=0,id=0,over=false;
   function end(ok){if(over)return;over=true;halt=null;cancelAnimationFrame(id);['wheel','touchstart','keydown'].forEach(function(n){removeEventListener(n,stop)});done(ok)}
   function stop(){end(false)}
   halt=stop;['wheel','touchstart','keydown'].forEach(function(n){addEventListener(n,stop,{passive:true})});
   id=requestAnimationFrame(function move(now){
-    if(over)return;t0=t0||now;var t=Math.min(1,(now-t0)/time),e=t<1?curve(t):1,y=from+(to-from)*e;
+    if(over)return;t0=t0||now;var t=Math.min(1,(now-t0)/time),e=t<1?(shape||curve)(t):1,y=from+(to-from)*e;
     scrollTo({top:y,left:0,behavior:'instant'});each(e,y);
     if(t<1)id=requestAnimationFrame(move);else end(true);
   });

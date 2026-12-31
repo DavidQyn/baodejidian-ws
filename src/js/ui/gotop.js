@@ -2,7 +2,7 @@ import {root,model} from './dom.js';
 import {topSync} from './sync.js';
 import {dockOpen} from './dock.js';
 import {sideOpen} from './side.js';
-import {travel,stopTravel} from './jump.js';
+import {travel,stopTravel,soft} from './jump.js';
 var rising=false;
 /* 回到顶部。模型还在画面里：平滑滚回去。模型已经看不到：页面照常往上滚，
    文字边滚边淡出；快到顶时，首屏的标题、文字、按钮、模型从上往下依次渐入 */
@@ -11,7 +11,7 @@ export function goTop(){
   var all=function(s){return [].slice.call(document.querySelectorAll(s))},bar=document.querySelector('.pf-v6-c-masthead'),
     seen=(model('modelBottom')||0)-bar.getBoundingClientRect().bottom; /* 模型最低的角离顶栏还有多远 */
   if(!bd.stage||!bar.animate||matchMedia('(prefers-reduced-motion:reduce)').matches){model('calmJump',true);scrollTo(0,0);return}
-  if(seen>0){dockOpen(false);sideOpen(false,true);travel(0,Math.max(900,Math.min(1600,800+scrollY*.5)),function(e){model('ride',e)},function(ok){if(ok){model('snapHome');topSync()}else model('rideStop')});return}
+  if(seen>0){dockOpen(false);sideOpen(false,true);travel(0,Math.max(900,Math.min(1500,900+scrollY*.4)),function(e){model('ride',e)},function(ok){if(ok){model('snapHome');topSync()}else model('rideStop')},soft);return}
   rising=true;dockOpen(false);sideOpen(false,true);model('hold',true);
   var from=scrollY,time=Math.min(1050,700+from*.08),t0=0,shown=false,stop=false;
   var outs=all('main>section:not(#hero)>.wrap,.facts>.wrap,.foot>.wrap,.stage .intro,.stage .pic,.stage .caps,#frame').map(function(el){
