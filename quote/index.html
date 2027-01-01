@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IH80n3YwjOk5vMxtyjq4en43YmfzvxPg6/UiO13O43A=' 'sha256-UArdz0UQPdOkLlhrck1JsLAYISf7WGAYuvijYce8KgU='; style-src 'unsafe-inline'; font-src 'self'; connect-src https://stock.davidqyn.dpdns.org; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>提交询价 · 宝德机电</title>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IH80n3YwjOk5vMxtyjq4en43YmfzvxPg6/UiO13O43A=' 'sha256-/egXl5nHIrwhVia64l+qg+kU6kVlDL1VoZL2nA5N+7Q='; style-src 'unsafe-inline'; font-src 'self'; connect-src https://stock.davidqyn.dpdns.org; form-action 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>提交询价 · 宝德机电</title>
 <!-- PatternFly: MIT. Red Hat fonts: SIL OFL 1.1 -->
 <script>/* 深浅色、语言、苹果字体：和官网用同一套设置（localStorage 的 theme 和 lang），官网那边一改，这里跟着变 */
 (function(){
@@ -63,7 +63,7 @@ embed){max-width:100%;height:auto}:where(code){font-family:var(--pf-t--global--f
   const warm = () => { work ??= solve().catch(e => { work = null; throw e; }); work.catch(() => {}); return work; };
   async function submit() {
     if (busy) return; wrong = {}; fault = ''; for (const k of ['part', 'qty', 'name', 'contact']) if (!vals[k].trim()) wrong[k] = T('请填写这一项'); if (!wrong.contact && vals.contact.trim().length < 5) wrong.contact = T('请填能联系到您的电话、微信或邮箱'); if (!vals.agree) wrong.agree = T('请先勾选同意');
-    const first = Object.keys(wrong)[0]; if (first) { draw(); document.getElementById(first).focus(); return; }
+    const first = Object.keys(wrong)[0]; if (first) { draw(); const c = document.getElementById(first); c.focus({ preventScroll: true }); c.closest('.pf-v6-c-form__group').scrollIntoView({ block: 'center' }); return; }
     busy = true; draw(); const TOO = T('现在提交的人太多，没有记上。请直接打电话或加微信：+86 13961706625');
     try {
       for (let i = 0; ; i++) {
