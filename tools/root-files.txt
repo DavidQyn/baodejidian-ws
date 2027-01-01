@@ -1,6 +1,8 @@
 # 根目录里由 tools/publish.sh 生成的文件，不要手改
 PATTERNFLY-LICENSE.txt
 about.svg
+engineered-dark.svg
+engineered-light.svg
 favicon.svg
 fonts/OFL.txt
 fonts/bd-display.woff2
