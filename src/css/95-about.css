@@ -7,3 +7,4 @@
 #about dl{--pf-v6-c-description-list--RowGap:var(--pf-t--global--spacer--md)}
 @media(max-width:767px){#about{width:100%;max-width:none;height:100%;max-height:none;margin:0;border:0;border-radius:0}}
 @media(max-width:991px){#about .pf-v6-c-about-modal-box{--pf-v6-c-about-modal-box--BackgroundSize:260px}}
+#about dd p+p{margin-top:8px}
