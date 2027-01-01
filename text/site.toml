@@ -67,7 +67,7 @@ device_text = { zh = "你选的语言和深浅色。", en = "Your language and l
 inquiry = { zh = "询价表", en = "Inquiry form" }
 inquiry_what = { zh = "你勾选同意并提交后，零件名称、数量、称呼、公司名称、联系方式和其他要求会发给我们，用来报价和联系你。公司名称和其他要求可以不填。", en = "Once you tick the consent box and submit, we receive the part name, quantity, your name, company, contact details and other requirements, and use them to quote and contact you. Company and other requirements are optional." }
 inquiry_where = { zh = "内容加密保存在公司的内部系统里，只有业务人员和管理员能看。服务器由 Cloudflare 提供，可能在中国大陆以外。", en = "It is stored encrypted in our internal system. Only our sales staff and administrators can see it. Cloudflare provides the servers, which may be outside mainland China." }
-inquiry_keep = { zh = "没有处理的询价 90 天后自动删除，收下的会转成客户和询价记录。不保存 IP 地址，只存一个每天都变的网络代码，用来限制提交次数。", en = "Inquiries we have not handled are deleted after 90 days. Those we accept become customer and inquiry records. We do not store your IP address, only a network code that changes every day, used to limit repeat submissions." }
+inquiry_keep = { zh = "没有处理的询价 90 天后自动删除，我们接手的会作为客户资料保留。删除以后，备份里最多再留半年左右。不保存 IP 地址，只存一个每天都变的网络代码，用来限制提交次数。", en = "Inquiries we have not handled are deleted after 90 days. Those we take on are kept as customer records. Deleted data can remain in backups for up to about six months. We do not store your IP address, only a network code that changes every day, used to limit repeat submissions." }
 inquiry_erase = { zh = "想提前删除，请打电话或加微信：", en = "To have it deleted sooner, call or WeChat: " }
 search = { zh = "搜索", en = "Search" }
 search_text = { zh = "在你的浏览器里完成，输入的内容不会发出去。", en = "Runs in your browser. What you type is not sent anywhere." }
