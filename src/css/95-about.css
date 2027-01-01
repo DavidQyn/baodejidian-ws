@@ -11,3 +11,4 @@
 #about .maker{flex:none;width:225px;height:66px;margin-top:var(--pf-t--global--spacer--lg);background:url(engineered-light.svg) 0 50%/contain no-repeat}
 .pf-v6-theme-dark #about .maker{background-image:url(engineered-dark.svg)}
 @media(max-width:767px){#about .pf-v6-c-about-modal-box{--pf-v6-c-about-modal-box--BackgroundSize:172px}} /* 手机上底纹缩小，让开署名 */
+#about dd p+p{margin-top:8px}
