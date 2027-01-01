@@ -59,6 +59,7 @@ bash tools/publish.sh "改了什么"
 
 - 本仓库的代码用 GNU 通用公共许可证第 2 版（GPL-2.0-only），全文见 `LICENSE`。
 - 公司名称、标志、文案、照片和联系方式不在授权范围内，归宝德机电所有。
+- David Qiu 的个人标志和“Engineered by David Qiu”署名（`engineered-light.svg`、`engineered-dark.svg`）不在授权范围内，归 David Qiu 所有，原件在 [DavidQyn/design](https://github.com/DavidQyn/design)。
 - PatternFly 6.7.0：MIT，见 `PATTERNFLY-LICENSE.txt`。
 - Red Hat 字体（裁剪后改名 BD Text、BD Display）：SIL OFL 1.1，见 `fonts/OFL.txt`。
 

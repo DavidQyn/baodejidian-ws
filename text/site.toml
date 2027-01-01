@@ -67,7 +67,7 @@ device_text = { zh = "你选的语言和深浅色。用报价工具时，填写�
 search = { zh = "搜索", en = "Search" }
 search_text = { zh = "在你的浏览器里完成，输入的内容不会发出去。", en = "Runs in your browser. What you type is not sent anywhere." }
 licence = { zh = "授权", en = "Licence" }
-licence_text = { zh = "代码用 GPL-2.0。公司名称、标志、文案和照片不在内。", en = "GPL-2.0 for the code. The company name, logo, text and photos are not covered." }
+licence_text = { zh = "代码用 GPL-2.0。公司名称、标志、文案、照片和 David Qiu 的个人标志不在内。", en = "GPL-2.0 for the code. The company name, logo, text, photos and the David Qiu mark are not covered." }
 maker = { zh = "网站所有者", en = "Owner" }
 source = { zh = "源代码", en = "Source" }
 note = { zh = "首页的模型是结构示意，不是客户产品。", en = "The model on the home page is an illustration, not a customer product." }
