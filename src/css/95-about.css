@@ -8,7 +8,11 @@
 @media(max-width:767px){#about{width:100%;max-width:none;height:100%;max-height:none;margin:0;border:0;border-radius:0}}
 @media(max-width:991px){#about .pf-v6-c-about-modal-box{--pf-v6-c-about-modal-box--BackgroundSize:260px}}
 /* 个人署名，用成品图，不改图形和颜色。弹窗打开时才下载，只下载当前深浅色那一张 */
-#about .maker{flex:none;width:225px;height:66px;margin-top:var(--pf-t--global--spacer--lg);background:url(engineered-light.svg) 0 50%/contain no-repeat}
+#about .maker{display:block;width:241px;height:82px;margin:var(--pf-t--global--spacer--sm) 0 -8px -8px;border-radius:var(--pf-t--global--border--radius--small);background:url(engineered-light.svg) 50%/225px 66px no-repeat;transition:background-color var(--pf-t--global--motion--duration--md)}
+#about .maker:is(:hover,:focus-visible,:active){background-color:var(--pf-t--global--background--color--action--plain--hover)}
+#about .maker:focus-visible{outline:2px solid var(--pf-t--global--border--color--brand--default);outline-offset:2px}
 .pf-v6-theme-dark #about .maker{background-image:url(engineered-dark.svg)}
-@media(max-width:767px){#about .pf-v6-c-about-modal-box{--pf-v6-c-about-modal-box--BackgroundSize:172px}} /* 手机上底纹缩小，让开署名 */
 #about dd p+p{margin-top:8px}
+/* 底纹让开正文：手机上正文占满宽度，不放底纹 */
+@media(max-width:767px){#about .pf-v6-c-about-modal-box{--pf-v6-c-about-modal-box--BackgroundImage:none}}
+@media(min-width:992px){#about .pf-v6-c-about-modal-box{--pf-v6-c-about-modal-box--BackgroundPosition:calc(100% + 150px) calc(100% + 24px)}}
