@@ -2,16 +2,27 @@
 #about .pf-v6-c-about-modal-box{flex:1;min-height:0;--pf-v6-c-about-modal-box--BackgroundImage:url(about.svg);--pf-v6-c-about-modal-box--BackgroundPosition:calc(100% + 40px) calc(100% + 24px)}
 #about[open]{display:flex}
 #about-t{margin:0;outline:0}
-.about-brand{display:inline-flex;align-items:center;gap:var(--pf-t--global--spacer--md);font:700 24px/1 var(--pf-t--global--font--family--heading)}
-.about-brand .mark{width:44px;height:33px;color:var(--pf-t--global--color--brand--default)}
 #about dl{--pf-v6-c-description-list--RowGap:var(--pf-t--global--spacer--md)}
 @media(max-width:767px){#about{width:100%;max-width:none;height:100%;max-height:none;margin:0;border:0;border-radius:0}}
 @media(max-width:991px){#about .pf-v6-c-about-modal-box{--pf-v6-c-about-modal-box--BackgroundSize:260px}}
-/* 个人署名，用成品图，不改图形和颜色。弹窗打开时才下载，只下载当前深浅色那一张 */
-#about .maker{display:block;width:249px;height:82px;margin:var(--pf-t--global--spacer--sm) 0 -8px -8px;border-radius:var(--pf-t--global--border--radius--small);background:url(engineered-light.svg) 50%/233px 66px no-repeat;transition:background-color var(--pf-t--global--motion--duration--md)}
-#about .maker:is(:hover,:focus-visible,:active){background-color:var(--pf-t--global--background--color--action--plain--hover)}
-#about .maker:focus-visible{outline:2px solid var(--pf-t--global--border--color--brand--default);outline-offset:2px}
-.pf-v6-theme-dark #about .maker{background-image:url(engineered-dark.svg)}
+/* 最上面一行：左边公司，右边个人署名，和关闭按钮同一条中线。放不下时署名换到下一行。
+   署名用成品图，不改图形和颜色；弹窗打开时才下载，只下载当前深浅色那一张 */
+.about-top{display:flex;flex-wrap:wrap;align-items:center;gap:28px var(--pf-t--global--spacer--2xl);flex:1;min-width:0}
+.about-top a{box-sizing:content-box;margin-inline:-8px;padding:8px;border-radius:var(--pf-t--global--border--radius--small);transition:background-color var(--pf-t--global--motion--duration--md)}
+.about-top a:is(:hover,:focus-visible,:active){background-color:var(--pf-t--global--background--color--action--plain--hover)}
+.about-top a:focus-visible{outline:2px solid var(--pf-t--global--border--color--brand--default);outline-offset:2px}
+.about-brand{display:flex;align-items:center;gap:var(--pf-t--global--spacer--md);min-height:36px;margin-block:-6px;font:700 24px/1 var(--pf-t--global--font--family--heading);color:var(--pf-t--global--text--color--regular);text-decoration:none;white-space:nowrap}
+.about-brand .mark{flex:none;width:44px;height:33px;color:var(--pf-t--global--color--brand--default)}
+.maker{flex:1 1 136px;max-width:191px;aspect-ratio:311/88;margin-block:-15px;background:url(engineered-light.svg) 0 50%/contain no-repeat content-box}
+.pf-v6-theme-dark .maker{background-image:url(engineered-dark.svg)}
+@media(max-width:767px){
+  #about .pf-v6-c-about-modal-box__brand{padding-inline-end:var(--pf-t--global--spacer--md)}
+  .about-top{column-gap:var(--pf-t--global--spacer--md)}
+  .about-brand{gap:10px;font-size:18px}.about-brand .mark{width:36px;height:27px}
+  .maker{flex-basis:104px}
+}
+@media(max-width:575px){#about .pf-v6-c-about-modal-box{grid-template-columns:minmax(0,1fr) auto}}
+@media(max-width:359px){.about-brand{white-space:normal}}
 #about dd p+p{margin-top:8px}
 /* 底纹让开正文：手机上正文占满宽度，不放底纹 */
 @media(max-width:767px){#about .pf-v6-c-about-modal-box{--pf-v6-c-about-modal-box--BackgroundImage:none}}
